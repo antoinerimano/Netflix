@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isPlayerMessage, nextSource, orderSources } from "./sourceOrder";
+import { describe, expect, it, test } from "vitest";
+import { isPlayerMessage, nextSource, orderSources, sourceStatus } from "./sourceOrder";
 
 const P = (key, down = false) => ({ key, down });
 const providers = [P("a"), P("b"), P("c"), P("d", true)];
@@ -62,5 +62,31 @@ describe("isPlayerMessage", () => {
     expect(isPlayerMessage("hello")).toBe(false);
     expect(isPlayerMessage(null)).toBe(false);
     expect(isPlayerMessage({ foo: 1 })).toBe(false);
+  });
+});
+
+describe("sourceStatus", () => {
+  const p = (key, extra = {}) => ({ key, ...extra });
+
+  test("nothing to say", () => {
+    expect(sourceStatus(p("a"))).toBeNull();
+    expect(sourceStatus(null)).toBeNull();
+  });
+
+  test("failed here beats everything, then down", () => {
+    const prefs = { failedHere: new Set(["a"]), title: "a" };
+    expect(sourceStatus(p("a", { down: true }), prefs)).toBe("failed");
+    expect(sourceStatus(p("b", { down: true }), { title: "b" })).toBe("down");
+  });
+
+  test("worked before: this title anywhere, or picked here last", () => {
+    expect(sourceStatus(p("a"), { title: "a" })).toBe("worked");
+    expect(sourceStatus(p("b"), { saved: "b" })).toBe("worked");
+    expect(sourceStatus(p("c"), { saved: "b", failed: ["c"] })).toBe("failedBefore");
+  });
+
+  test("anime miss only on an anime", () => {
+    expect(sourceStatus(p("a", { animeMiss: true }), { anime: true })).toBe("animeMiss");
+    expect(sourceStatus(p("a", { animeMiss: true }), { anime: false })).toBeNull();
   });
 });

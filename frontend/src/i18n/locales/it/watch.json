@@ -36,8 +36,14 @@
     "tryAgain": "Riprova",
     "notPlaying": "Non parte su {{source}}?",
     "try": "Prova {{source}}",
-    "down": "offline?",
     "downHint": "Il nostro ultimo controllo non ha raggiunto questa fonte",
+    "status": {
+      "failed": "Non partito",
+      "down": "Offline?",
+      "worked": "Ha già funzionato",
+      "failedBefore": "Non partito l’ultima volta",
+      "animeMiss": "Pochi anime"
+    },
     "custom": "Il tuo link",
     "customLabel": "Il tuo link video",
     "customPlaceholder": "Incolla un link video o di un player (https://…)"

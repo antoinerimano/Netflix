@@ -36,8 +36,14 @@
     "tryAgain": "حاول مرة أخرى",
     "notPlaying": "لا يعمل على {{source}}؟",
     "try": "جرّب {{source}}",
-    "down": "غير متاح؟",
     "downHint": "لم نتمكن من الوصول إلى هذا المصدر في آخر فحص",
+    "status": {
+      "failed": "لم يُشغَّل",
+      "down": "غير متاح؟",
+      "worked": "نجح سابقًا",
+      "failedBefore": "لم يُشغَّل في المرة السابقة",
+      "animeMiss": "أنمي قليل"
+    },
     "custom": "رابطك",
     "customLabel": "رابط الفيديو الخاص بك",
     "customPlaceholder": "الصق رابط فيديو أو مشغّل (https://…)"

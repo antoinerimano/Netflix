@@ -28,6 +28,7 @@ export function isDirectVideo(url) {
 
 // Smart playback timings
 export const SOURCE_LOAD_TIMEOUT_MS = 15000; // page never loaded: switch to the next source by itself
+export const SOURCE_SLOW_MS = 5000; // still loading: the loading screen offers the next source
 export const SOURCE_SILENT_TIMEOUT_MS = 20000; // loaded, but a player that reports playback stayed silent: offer the next one
 export const SOURCE_STAYED_MS = 120000; // stayed this long on a source: it works
 export const SOURCE_QUICK_LEAVE_MS = 60000; // switched away sooner, without playback: it didn't work

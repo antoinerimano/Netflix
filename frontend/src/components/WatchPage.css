@@ -143,15 +143,44 @@
   color: var(--color-text-secondary);
 }
 
-/* a source is loading */
+/* a source is loading: the title's image, dimmed, instead of a black box; after a few seconds
+   "Try <next source>" (the only part that takes clicks: the player under it stays usable) */
 .watchpage__loading {
   position: absolute;
   inset: 0;
   z-index: 3;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.55);
+  background: #000;
   pointer-events: none;
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
+}
+.watchpage__loadingArt {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.35;
+  filter: saturate(0.8);
+}
+.watchpage__loadingArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.85));
+}
+.watchpage__loadingBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  text-align: center;
+}
+.watchpage__loadingSkip {
+  pointer-events: auto;
+  animation: ui-pop-in var(--duration-slow) var(--ease-out);
 }
 
 /* Every source was tried, none played (9.2): one clear screen over the player */
@@ -233,31 +262,119 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
-/* the source chips + "Playback problem?" (ROADMAP 9.8) at the end of their line (the left in
-   Arabic / Urdu); on a narrow screen the chips scroll and the button stays */
+.watchpage__sourcesCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  vertical-align: middle;
+}
+/* the sources + "Playback problem?" (ROADMAP 9.8) at the end of their line (the left in Arabic /
+   Urdu). The sources wrap: every one is on screen at any size, none hidden in a scrolling row. */
 .watchpage__sourcesBar {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
 }
 .watchpage__sourcesBar > .watchpage__providerRow {
-  flex: 1 1 auto;
+  flex: 1 1 24rem;
   min-width: 0;
 }
-.watchpage__reportBtn {
-  flex: none;
-}
-.watchpage__chip {
+.watchpage__providerRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: var(--space-2);
 }
-.watchpage__chipNote {
-  color: var(--color-warning);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+/* at the end of the last line of sources: Down from the player reaches the sources first, Right
+   from the last source reaches it */
+.watchpage__reportBtn {
+  flex: none;
+  align-self: flex-end;
+  margin-inline-start: auto;
+  margin-block-end: 0.375rem;
 }
-.watchpage__chip.is-selected .watchpage__chipNote {
-  color: #8a5a00;
+/* one source: its name, and under it what we know (worked before / didn't play / offline?) */
+.watchpage__source {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  text-align: start;
+}
+.watchpage__sourceName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+}
+.watchpage__sourceName::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  opacity: 0.5;
+}
+.watchpage__source:has(.watchpage__chipIcon) .watchpage__sourceName::before {
+  display: none; /* "Your link": its icon */
+}
+.watchpage__source[data-status="worked"] .watchpage__sourceName::before {
+  background: var(--color-success);
+  opacity: 1;
+}
+.watchpage__source[data-status="down"] .watchpage__sourceName::before,
+.watchpage__source[data-status="animeMiss"] .watchpage__sourceName::before {
+  background: var(--color-warning);
+  opacity: 1;
+}
+.watchpage__source[data-status="failed"] .watchpage__sourceName::before,
+.watchpage__source[data-status="failedBefore"] .watchpage__sourceName::before {
+  background: var(--color-danger);
+  opacity: 1;
+}
+.watchpage__source.is-selected .watchpage__sourceName::before {
+  background: var(--color-brand);
+  opacity: 1;
+}
+.watchpage__chipNote {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+}
+.watchpage__source[data-status="worked"] .watchpage__chipNote {
+  color: var(--color-success);
+}
+.watchpage__source[data-status="down"] .watchpage__chipNote,
+.watchpage__source[data-status="animeMiss"] .watchpage__chipNote {
+  color: var(--color-warning);
+}
+.watchpage__source[data-status="failed"] .watchpage__chipNote,
+.watchpage__source[data-status="failedBefore"] .watchpage__chipNote {
+  color: var(--color-danger);
+}
+.watchpage__source.is-selected .watchpage__chipNote {
+  color: inherit;
+  opacity: 0.7;
 }
 .watchpage__chipIcon {
   width: 1rem;
@@ -329,8 +446,7 @@
     padding: 0 var(--page-gutter);
   }
   .watchpage__providerRow {
-    margin: -10px calc(-1 * var(--page-gutter));
-    padding: 10px var(--page-gutter);
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   }
 }
 /* phone turned sideways: the player fills the screen height */
@@ -343,6 +459,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .watchpage__playerWrap.is-pulsing,
+  .watchpage__loading,
+  .watchpage__loadingSkip,
   .watchpage__softHint {
     animation: none;
   }

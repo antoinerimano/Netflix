@@ -13,7 +13,7 @@ import { Button, Chip, EmptyState, Skeleton, Spinner } from "../design";
 import { ArrowLeftIcon, ChevronRightIcon, MaximizeIcon, LinkIcon } from "../design/icons";
 import WatchInfo from "./watch/WatchInfo";
 import { usePlayerRemote } from "./watch/playerRemote";
-import { isPlayerMessage, nextSource, orderSources } from "./watch/sourceOrder";
+import { isPlayerMessage, nextSource, orderSources, sourceStatus } from "./watch/sourceOrder";
 import UpNextCard from "./watch/UpNextCard";
 import ReportProblem from "./watch/ReportProblem";
 import { NEXT_COUNTDOWN_S, findNextEpisode, isEpisodeEnding, upNextMode } from "./watch/autoNext";
@@ -23,6 +23,7 @@ import {
   SOURCE_LOAD_TIMEOUT_MS,
   SOURCE_QUICK_LEAVE_MS,
   SOURCE_SILENT_TIMEOUT_MS,
+  SOURCE_SLOW_MS,
   SOURCE_STAYED_MS,
   isDirectVideo,
   normalizeUrl,
@@ -69,6 +70,9 @@ export default function WatchPage() {
   const attemptRef = useRef(null); // current source: { key, startedAt, playing, reported, report(worked) }
   const iframeLoadedRef = useRef(false);
   const autoFailedRef = useRef(new Set()); // sources tried on this page that didn't play
+  const [failedHere, setFailedHere] = useState(() => new Set()); // the same, shown in the source picker
+  const syncFailed = useCallback(() => setFailedHere(new Set(autoFailedRef.current)), []);
+  const [slowLoad, setSlowLoad] = useState(false); // the source takes a while: offer the next one now
   const autoOffRef = useRef(false); // "Undo" pressed: no more automatic switches for this title / episode
   const sourceOrderRef = useRef([]);
   const [banner, setBanner] = useState(null); // { text, nextKey?, nextLabel?, undoKey? }
@@ -355,6 +359,30 @@ export default function WatchPage() {
   );
   sourceOrderRef.current = sourceOrder;
 
+  // Faster start, and a faster fallback: the browser opens its connections to the first sources
+  // in the order (DNS + TLS) while the page is still deciding / the first one loads
+  const preconnectOrigins = useMemo(() => {
+    const origins = sourceOrder.slice(0, 4).map((k) => {
+      try {
+        return new URL(providers.find((p) => p.key === k)?.url || "").origin;
+      } catch {
+        return null;
+      }
+    });
+    return [...new Set(origins.filter(Boolean))].join(" ");
+  }, [sourceOrder, providers]);
+  useEffect(() => {
+    if (!preconnectOrigins) return undefined;
+    const links = preconnectOrigins.split(" ").map((href) => {
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = href;
+      document.head.appendChild(link);
+      return link;
+    });
+    return () => links.forEach((l) => l.remove());
+  }, [preconnectOrigins]);
+
   // Starting source. Until the viewer picks one: custom link they saved > source that worked for this
   // title > the one they used here last > source that worked for this profile > best ranked provider.
   useEffect(() => {
@@ -440,6 +468,15 @@ export default function WatchPage() {
     return () => clearTimeout(timer);
   }, [resolvedUrl]);
 
+  // still loading after a few seconds: "Try <next>" on the loading screen, no need to wait for the
+  // automatic switch (15 s)
+  useEffect(() => {
+    setSlowLoad(false);
+    if (!sourceLoading) return undefined;
+    const timer = setTimeout(() => setSlowLoad(true), SOURCE_SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [sourceLoading, resolvedUrl, reloadNonce]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e) => {
@@ -494,12 +531,13 @@ export default function WatchPage() {
   useEffect(() => {
     // new title / episode: every source gets a fresh chance, and switches by itself again
     autoFailedRef.current = new Set();
+    syncFailed();
     autoOffRef.current = false;
     setAllFailed(null);
     upNextDoneRef.current = false;
     setUpNext(null);
     setSimilar(null);
-  }, [titleId, seasonNumber, episodeNumber]);
+  }, [titleId, seasonNumber, episodeNumber, syncFailed]);
 
   // The source didn't play: try the next one by itself (9.2), through the whole list, then one
   // clear screen. "Played" = a real player event (play / time), not the iframe's load: a dead
@@ -536,6 +574,7 @@ export default function WatchPage() {
       attempt.failed = true;
       attempt.report(false);
       autoFailedRef.current.add(p.key);
+      syncFailed();
       const nextKey = nextSource(sourceOrderRef.current, p.key, autoFailedRef.current);
       const next = providers.find((x) => x.key === nextKey);
       if (!next) {
@@ -623,14 +662,16 @@ export default function WatchPage() {
     (key) => {
       autoOffRef.current = true;
       autoFailedRef.current.delete(key);
+      syncFailed();
       switchSource(key, { judge: false }); // the viewer chose: Y wasn't given its chance, not a failure
     },
-    [switchSource]
+    [switchSource, syncFailed]
   );
 
   // "Try again" on the all-failed screen: the whole list once more, from the best source
   const retryAll = useCallback(() => {
     autoFailedRef.current = new Set();
+    syncFailed();
     autoOffRef.current = false;
     const first = sourceOrderRef.current[0];
     keepFocusOnPlayer(allFailedRef.current);
@@ -639,7 +680,7 @@ export default function WatchPage() {
     userPickedRef.current = true;
     if (first && first !== selectedKey) setSelectedKey(first);
     else setReloadNonce((n) => n + 1);
-  }, [keepFocusOnPlayer, selectedKey]);
+  }, [keepFocusOnPlayer, selectedKey, syncFailed]);
 
   // "Playback problem?" sent, then "Try <next source>": the reported one counts as tried
   const reportNext = useMemo(() => {
@@ -651,11 +692,27 @@ export default function WatchPage() {
   const tryAfterReport = useCallback(
     (key) => {
       autoFailedRef.current.add(selectedKey);
+      syncFailed();
       setReportOpen(false);
       switchSource(key, { judge: false }); // the report already said how it went
     },
-    [selectedKey, switchSource]
+    [selectedKey, switchSource, syncFailed]
   );
+
+  // Still loading after a few seconds: the loading screen offers the next source right away
+  const loadingRef = useRef(null);
+  const slowNext = useMemo(() => {
+    if (!slowLoad || sourceType !== "iframe" || banner?.nextKey) return null;
+    const key = nextSource(sourceOrder, selectedKey, new Set([...failedHere, selectedKey]));
+    return providers.find((p) => p.key === key) || null;
+  }, [slowLoad, sourceType, banner, sourceOrder, selectedKey, failedHere, providers]);
+  const skipSlowSource = useCallback(() => {
+    if (!slowNext) return;
+    autoFailedRef.current.add(selectedKey); // the viewer gave up on it: last in the automatic order
+    syncFailed();
+    keepFocusOnPlayer(loadingRef.current);
+    switchSource(slowNext.key); // left quickly without playing: reported as didn't play
+  }, [slowNext, selectedKey, syncFailed, keepFocusOnPlayer, switchSource]);
 
   // "Choose a source": the remote goes to the chips under the player
   const chooseSourceYourself = useCallback(() => {
@@ -864,15 +921,15 @@ export default function WatchPage() {
         allowFullScreen
         webkitallowfullscreen="true"
         mozallowfullscreen="true"
-        loading="lazy"
         onLoad={() => {
           iframeLoadedRef.current = true;
+          keepFocusOnPlayer(loadingRef.current); // "Try <next>" goes away: the remote stays on the player
           setSourceLoading(false);
           setHint("");
         }}
       />
     );
-  }, [resolvedUrl, sourceType, providersError, t, reloadNonce]);
+  }, [resolvedUrl, sourceType, providersError, t, reloadNonce, keepFocusOnPlayer]);
 
   if (loading) {
     return (
@@ -984,9 +1041,19 @@ export default function WatchPage() {
         >
           {PlayerNode}
 
-          {sourceLoading && sourceType === "iframe" ? (
-            <div className="watchpage__loading" aria-live="polite">
-              <Spinner label={selectedProvider?.label ? t("player.loadingNamed", { source: selectedProvider.label }) : t("player.loadingSource")} />
+          {sourceLoading && sourceType === "iframe" && !allFailed ? (
+            <div ref={loadingRef} className="watchpage__loading" aria-live="polite">
+              {backdrop ? (
+                <div className="watchpage__loadingArt" aria-hidden="true" style={{ backgroundImage: tmdbBackground(backdrop, IMG.backdropCard) }} />
+              ) : null}
+              <div className="watchpage__loadingBox">
+                <Spinner label={selectedProvider?.label ? t("player.loadingNamed", { source: selectedProvider.label }) : t("player.loadingSource")} />
+                {slowNext ? (
+                  <Button variant="secondary" size="sm" className="watchpage__loadingSkip" onClick={skipSlowSource}>
+                    {t("sources.try", { source: slowNext.label })}
+                  </Button>
+                ) : null}
+              </div>
             </div>
           ) : null}
 
@@ -1062,37 +1129,53 @@ export default function WatchPage() {
           ) : null}
         </div>
 
-        {/* SOURCES: under the player, one row of chips (a blank player = try the next one) */}
+        {/* SOURCES: under the player, every source in a grid that wraps (none hidden off screen, at
+            any size), each with what we know about it: worked before / didn't play / offline? */}
         <section className="watchpage__sources" aria-label={t("sources.label")}>
           <div className="watchpage__sourcesHead">
-            <h2 className="watchpage__sourcesTitle">{t("sources.title")}</h2>
+            <h2 className="watchpage__sourcesTitle">
+              {t("sources.title")}
+              {providers.length > 1 ? <span className="watchpage__sourcesCount">{formatNumber(providers.length, {}, lng)}</span> : null}
+            </h2>
             <p className="watchpage__sourcesHelp">{t("sources.help")}</p>
           </div>
-          {/* the chips, then "Playback problem?" on the same line: Right from the last chip reaches it */}
+          {/* the grid, then "Playback problem?" at the end of its line: Right from the last source reaches it */}
           <div className="watchpage__sourcesBar">
-          <div className="ui-scroller watchpage__providerRow" role="group" aria-label={t("sources.choose")}>
-            {providers.map((p) => (
-              <Chip
-                key={p.key}
-                className="watchpage__chip"
-                selected={selectedKey === p.key}
-                onClick={() => switchSource(p.key)} // also stops the auto-reset to the first provider
-                title={p.down ? t("sources.downHint") : undefined}
-              >
-                {p.label}
-                {p.down ? <span className="watchpage__chipNote">{t("sources.down")}</span> : null}
+            <div className="watchpage__providerRow" role="group" aria-label={t("sources.choose")}>
+              {providers.map((p) => {
+                const status = sourceStatus(p, {
+                  failedHere,
+                  title: serverPref?.title,
+                  saved: prefsLoaded && hasPrefsRef.current ? savedKeyRef.current : null,
+                  failed: serverPref?.failed,
+                  anime: title?.section === "anime",
+                });
+                return (
+                  <Chip
+                    key={p.key}
+                    className="watchpage__chip watchpage__source"
+                    data-status={status || undefined}
+                    selected={selectedKey === p.key}
+                    onClick={() => switchSource(p.key)} // also stops the auto-reset to the first provider
+                    title={p.down ? t("sources.downHint") : undefined}
+                  >
+                    <span className="watchpage__sourceName">{p.label}</span>
+                    {status ? <span className="watchpage__chipNote">{t(`sources.status.${status}`)}</span> : null}
+                  </Chip>
+                );
+              })}
+              <Chip className="watchpage__chip watchpage__source" selected={selectedKey === "custom"} onClick={() => switchSource("custom")}>
+                <span className="watchpage__sourceName">
+                  <LinkIcon className="watchpage__chipIcon" aria-hidden="true" />
+                  {t("sources.custom")}
+                </span>
               </Chip>
-            ))}
-            <Chip className="watchpage__chip" selected={selectedKey === "custom"} onClick={() => switchSource("custom")}>
-              <LinkIcon className="watchpage__chipIcon" aria-hidden="true" />
-              {t("sources.custom")}
-            </Chip>
-          </div>
-          {selectedProvider && sourceType === "iframe" ? (
-            <Button variant="ghost" size="sm" className="watchpage__reportBtn" onClick={() => setReportOpen(true)}>
-              {t("problem.open")}
-            </Button>
-          ) : null}
+            </div>
+            {selectedProvider && sourceType === "iframe" ? (
+              <Button variant="ghost" size="sm" className="watchpage__reportBtn" onClick={() => setReportOpen(true)}>
+                {t("problem.open")}
+              </Button>
+            ) : null}
           </div>
 
           {selectedKey === "custom" ? (
