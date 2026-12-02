@@ -36,8 +36,14 @@
     "tryAgain": "আবার চেষ্টা করুন",
     "notPlaying": "{{source}}-এ চলছে না?",
     "try": "{{source}} চেষ্টা করুন",
-    "down": "অফলাইন?",
     "downHint": "আমাদের শেষ পরীক্ষায় এই উৎসে পৌঁছানো যায়নি",
+    "status": {
+      "failed": "চলেনি",
+      "down": "অফলাইন?",
+      "worked": "আগে চলেছিল",
+      "failedBefore": "গতবার চলেনি",
+      "animeMiss": "অ্যানিমে কম"
+    },
     "custom": "আপনার লিংক",
     "customLabel": "আপনার ভিডিও লিংক",
     "customPlaceholder": "ভিডিও বা প্লেয়ারের লিংক পেস্ট করুন (https://…)"

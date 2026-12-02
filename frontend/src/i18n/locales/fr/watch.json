@@ -36,8 +36,14 @@
     "tryAgain": "Réessayer",
     "notPlaying": "Rien ne se lance sur {{source}} ?",
     "try": "Essayer {{source}}",
-    "down": "hors ligne ?",
     "downHint": "Notre dernière vérification n'a pas pu joindre cette source",
+    "status": {
+      "failed": "Ne s’est pas lancée",
+      "down": "Hors ligne ?",
+      "worked": "A déjà fonctionné",
+      "failedBefore": "Pas lancée la dernière fois",
+      "animeMiss": "Peu d’anime"
+    },
     "custom": "Votre lien",
     "customLabel": "Votre lien vidéo",
     "customPlaceholder": "Collez un lien vidéo ou de lecteur (https://…)"
