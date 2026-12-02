@@ -36,8 +36,14 @@
     "tryAgain": "重试",
     "notPlaying": "{{source}} 无法播放？",
     "try": "尝试 {{source}}",
-    "down": "离线？",
     "downHint": "上次检查时无法连接到此片源",
+    "status": {
+      "failed": "无法播放",
+      "down": "离线？",
+      "worked": "之前可播放",
+      "failedBefore": "上次无法播放",
+      "animeMiss": "动画较少"
+    },
     "custom": "自定义链接",
     "customLabel": "你的视频链接",
     "customPlaceholder": "粘贴视频或播放器链接（https://…）"

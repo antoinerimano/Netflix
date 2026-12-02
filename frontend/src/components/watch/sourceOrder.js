@@ -46,3 +46,23 @@ export function isPlayerMessage(raw) {
   }
   return typeof type === "string" && (type === "PLAYER_EVENT" || /^(cinesrc|vidcore):/.test(type));
 }
+
+/**
+ * What the source picker says about one source, the most useful first:
+ *   "failed"       didn't play on this page just now
+ *   "down"         our health check couldn't reach it
+ *   "worked"       played this title before (any device), or the one picked here last
+ *   "failedBefore" its last try on this title didn't play
+ *   "animeMiss"    an anime, and the scout saw it miss anime episodes
+ * or null (nothing to say). prefs: { failedHere: Set, title, saved, failed: [key], anime }.
+ */
+export function sourceStatus(provider, prefs = {}) {
+  if (!provider) return null;
+  const { key } = provider;
+  if (prefs.failedHere?.has(key)) return "failed";
+  if (provider.down) return "down";
+  if (key === prefs.title || key === prefs.saved) return "worked";
+  if ((prefs.failed || []).includes(key)) return "failedBefore";
+  if (prefs.anime && provider.animeMiss) return "animeMiss";
+  return null;
+}

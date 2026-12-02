@@ -114,3 +114,39 @@ test('no source plays: one clear screen, Try again and Choose a source with the 
   await remote(page, 'Back');
   await expect(page).toHaveURL(/\/movies\/\d+$/);
 });
+
+test('a slow source: "Try <next>" on the loading screen, every source in view on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await players(page, { e2eplayer: 'hangs', cinesrc: 'plays' });
+  await openPlayer(page, 'Interstellar');
+
+  // every source is on the screen's width: none hidden off screen in a scrolling row
+  const outside = await page.locator('.watchpage__chip').evaluateAll((chips) =>
+    chips.filter((c) => {
+      const r = c.getBoundingClientRect();
+      return r.left < 0 || r.right > window.innerWidth;
+    }).length
+  );
+  expect(outside).toBe(0);
+
+  // still loading after a few seconds: the loading screen offers the next source, with the remote
+  await expect(page.locator('.watchpage__loadingSkip')).toHaveCount(0);
+  await remote(page, 'Down'); // the remote is on the page: the player
+  await page.clock.fastForward(6_000);
+  const skip = page.locator('.watchpage__loadingSkip');
+  await expect(skip).toHaveText('Try CineSrc');
+  await page.locator('.watchpage__playerWrap').focus();
+  await moveTo(page, 'Down', 'Try CineSrc', 2);
+  expect(await focusOverlaps(page, { scope: '.watchpage__playerWrap' })).toEqual([]);
+  await skip.focus(); // focusOverlaps moved the focus around
+  await remote(page, 'OK');
+
+  await expect(page.locator('.watchpage__chip.is-selected')).toContainText('CineSrc');
+  await expect(page.locator('iframe.watchpage__iframe')).toHaveAttribute('src', /cinesrc\.st\//);
+  await expect(skip).toHaveCount(0);
+  expect(await focused(page)).toMatch(/^DIV Player/); // the remote stays on the player, never lost
+  // the source left is marked on the picker, and isn't tried again by itself
+  await expect(page.locator('.watchpage__chip', { hasText: 'E2E Player' })).toContainText("Didn’t play");
+  await page.clock.fastForward(16_000);
+  await expect(page.locator('.watchpage__chip.is-selected')).toContainText('CineSrc');
+});

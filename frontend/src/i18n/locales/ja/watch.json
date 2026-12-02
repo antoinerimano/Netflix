@@ -36,8 +36,14 @@
     "tryAgain": "もう一度試す",
     "notPlaying": "{{source}}で再生されませんか？",
     "try": "{{source}}を試す",
-    "down": "オフライン？",
     "downHint": "前回の確認でこのソースに接続できませんでした",
+    "status": {
+      "failed": "再生できませんでした",
+      "down": "オフライン？",
+      "worked": "以前再生できた",
+      "failedBefore": "前回は再生できず",
+      "animeMiss": "アニメは少なめ"
+    },
     "custom": "自分のリンク",
     "customLabel": "動画のリンク",
     "customPlaceholder": "動画またはプレーヤーのリンクを貼り付け（https://…）"

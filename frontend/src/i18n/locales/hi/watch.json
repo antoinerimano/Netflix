@@ -36,8 +36,14 @@
     "tryAgain": "फिर से कोशिश करें",
     "notPlaying": "{{source}} पर नहीं चल रहा?",
     "try": "{{source}} आज़माएँ",
-    "down": "ऑफ़लाइन?",
     "downHint": "हमारी पिछली जाँच में यह स्रोत नहीं मिला",
+    "status": {
+      "failed": "चला नहीं",
+      "down": "ऑफ़लाइन?",
+      "worked": "पहले चला था",
+      "failedBefore": "पिछली बार नहीं चला",
+      "animeMiss": "कम एनीमे"
+    },
     "custom": "आपका लिंक",
     "customLabel": "आपका वीडियो लिंक",
     "customPlaceholder": "वीडियो या प्लेयर का लिंक चिपकाएँ (https://…)"
