@@ -36,8 +36,14 @@
     "tryAgain": "Erneut versuchen",
     "notPlaying": "Läuft nichts bei {{source}}?",
     "try": "{{source}} versuchen",
-    "down": "offline?",
     "downHint": "Bei unserer letzten Prüfung war diese Quelle nicht erreichbar",
+    "status": {
+      "failed": "Lief nicht",
+      "down": "Offline?",
+      "worked": "Lief schon",
+      "failedBefore": "Lief letztes Mal nicht",
+      "animeMiss": "Wenig Anime"
+    },
     "custom": "Dein Link",
     "customLabel": "Dein Videolink",
     "customPlaceholder": "Video- oder Player-Link einfügen (https://…)"

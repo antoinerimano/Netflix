@@ -36,8 +36,14 @@
     "tryAgain": "Tentar novamente",
     "notPlaying": "Não está tocando no {{source}}?",
     "try": "Tentar {{source}}",
-    "down": "fora do ar?",
     "downHint": "Nossa última verificação não conseguiu acessar esta fonte",
+    "status": {
+      "failed": "Não reproduziu",
+      "down": "Fora do ar?",
+      "worked": "Já funcionou",
+      "failedBefore": "Não reproduziu da última vez",
+      "animeMiss": "Poucos animes"
+    },
     "custom": "Seu link",
     "customLabel": "Seu link de vídeo",
     "customPlaceholder": "Cole um link de vídeo ou de player (https://…)"
