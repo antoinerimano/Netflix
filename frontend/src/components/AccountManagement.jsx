@@ -7,11 +7,11 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useFormat } from '../i18n/format';
-import { fetchAccount, requestPasswordReset, requestEmailChange } from '../api/userApi';
+import { fetchAccount, requestPasswordReset, requestEmailChange, setMonthlyEmail } from '../api/userApi';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { AuthContext } from './AuthContext';
-import { Button, EmptyState, Field, Modal, SectionTitle, Skeleton, Toast, friendlyError } from '../design';
+import { Button, EmptyState, Field, Modal, SectionTitle, Skeleton, Switch, Toast, friendlyError } from '../design';
 import { MAX_PROFILES } from '../utils/activeProfile';
 import './AccountManagement.css';
 
@@ -122,6 +122,17 @@ export default function AccountManagement() {
     }
   };
 
+  // shown at once, put back if the server refuses
+  const toggleMonthlyEmail = async (on) => {
+    setUser((u) => ({ ...u, monthly_email: on }));
+    try {
+      await setMonthlyEmail(userId, on);
+    } catch {
+      setUser((u) => ({ ...u, monthly_email: !on }));
+      setToast({ message: t('emails.failed'), tone: 'error' });
+    }
+  };
+
   const signOut = () => {
     logout();
     localStorage.removeItem('userId');
@@ -194,6 +205,17 @@ export default function AccountManagement() {
               {t('profiles:manage.title')}
             </Button>
           </Row>
+        </section>
+
+        <section className="account-card" aria-labelledby="account-emails">
+          <SectionTitle as="h2" id="account-emails">{t('emails.title')}</SectionTitle>
+          <Switch
+            className="account-card__switch"
+            checked={!!user.monthly_email}
+            onChange={toggleMonthlyEmail}
+            label={t('emails.label')}
+            description={t('emails.hint')}
+          />
         </section>
 
         <section className="account-card" aria-labelledby="account-appearance">

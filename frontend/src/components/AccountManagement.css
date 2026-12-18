@@ -88,6 +88,9 @@
 .account-row__action {
   flex: none;
 }
+.account-card__switch {
+  margin: var(--space-2) 0 var(--space-3);
+}
 /* ---------- Dialogs ---------- */
 .account-dialog {
   display: flex;

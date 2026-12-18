@@ -250,3 +250,59 @@ msgstr "你的账户"
 #: .\users\templates\emails\new_episodes.html
 msgid "Your shows"
 msgstr "你关注的剧集"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "%(title)s and other picks for you"
+msgstr "《%(title)s》等为你精选的影片"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "Your picks for %(month)s"
+msgstr "你的本月精选（%(month)s）"
+
+#: .\users\templates\emails\monthly.html
+msgid "Find your first favorite"
+msgstr "找到你的第一部心头好"
+
+#: .\users\templates\emails\monthly.html
+msgid "While you were away"
+msgstr "你不在的这段时间"
+
+#: .\users\templates\emails\monthly.html
+msgid "Picked for you"
+msgstr "为你精选"
+
+#: .\users\templates\emails\monthly.html
+msgid "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you."
+msgstr "这些是大家正在看的内容。告诉我们你喜欢什么，之后就会按你的口味挑选。"
+
+#: .\users\templates\emails\monthly.html
+msgid "It's been a while. These should be your kind of thing:"
+msgstr "好久不见。这些应该合你的口味："
+
+#: .\users\templates\emails\monthly.html
+msgid "Based on what you like and watch, this month's titles:"
+msgstr "根据你喜欢和看过的内容，本月推荐："
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "Because you liked %(title)s"
+msgstr "因为你喜欢《%(title)s》"
+
+#: .\users\templates\emails\monthly.html
+msgid "Choose what I like"
+msgstr "选择我喜欢的"
+
+#: .\users\templates\emails\monthly.html
+msgid "See all my picks"
+msgstr "查看全部精选"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "You get this email once a month because you have a %(company)s account."
+msgstr "你有 %(company)s 帐户，因此每月会收到一封这样的邮件。"
+
+#: .\users\templates\emails\monthly.html
+msgid "Unsubscribe"
+msgstr "退订"

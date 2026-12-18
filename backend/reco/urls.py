@@ -17,6 +17,7 @@ from .recap import RecapView
 from .ask import AskView
 from .visits import VisitView
 from .problems import PlaybackReportView, StatusView
+from .mail_views import UnsubscribeView, mail_go
 
 urlpatterns = [
     path("events/impressions/", LogImpressionView.as_view()),
@@ -37,6 +38,8 @@ urlpatterns = [
     path("taste/", TasteView.as_view()),
     path("trial/", TrialView.as_view()),  # "Try without an account" (ROADMAP 9.13)
     path("trial/home/", TrialHomeView.as_view()),
+    path("mail/go/<str:token>/<int:n>/", mail_go),  # the monthly email's links (ROADMAP 9.14)
+    path("mail/unsubscribe/<str:token>/", UnsubscribeView.as_view()),
     path("import/files/", ImportFilesView.as_view()),
     path("import/anilist/", ImportAniListView.as_view()),
     path("calendar/", CalendarView.as_view()),

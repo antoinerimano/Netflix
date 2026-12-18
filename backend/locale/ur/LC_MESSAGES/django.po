@@ -247,3 +247,59 @@ msgstr "آپ کا اکاؤنٹ"
 #: .\users\templates\emails\new_episodes.html
 msgid "Your shows"
 msgstr "آپ کی سیریز"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "%(title)s and other picks for you"
+msgstr "%(title)s اور آپ کے لیے چنے گئے دیگر ٹائٹل"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "Your picks for %(month)s"
+msgstr "اس مہینے آپ کے لیے: %(month)s"
+
+#: .\users\templates\emails\monthly.html
+msgid "Find your first favorite"
+msgstr "اپنا پہلا پسندیدہ تلاش کریں"
+
+#: .\users\templates\emails\monthly.html
+msgid "While you were away"
+msgstr "جب آپ یہاں نہیں تھے"
+
+#: .\users\templates\emails\monthly.html
+msgid "Picked for you"
+msgstr "آپ کے لیے چنے گئے"
+
+#: .\users\templates\emails\monthly.html
+msgid "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you."
+msgstr "لوگ اس وقت یہ دیکھ رہے ہیں۔ ہمیں بتائیں آپ کو کیا پسند ہے، پھر اگلے ٹائٹل آپ کے لیے چنے جائیں گے۔"
+
+#: .\users\templates\emails\monthly.html
+msgid "It's been a while. These should be your kind of thing:"
+msgstr "کافی وقت ہو گیا۔ یہ آپ کو پسند آنے چاہئیں:"
+
+#: .\users\templates\emails\monthly.html
+msgid "Based on what you like and watch, this month's titles:"
+msgstr "آپ کی پسند اور دیکھے گئے ٹائٹلز کی بنیاد پر، اس مہینے کے ٹائٹل:"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "Because you liked %(title)s"
+msgstr "کیونکہ آپ کو %(title)s پسند آیا"
+
+#: .\users\templates\emails\monthly.html
+msgid "Choose what I like"
+msgstr "اپنی پسند چنیں"
+
+#: .\users\templates\emails\monthly.html
+msgid "See all my picks"
+msgstr "میرے لیے چنے گئے سب دیکھیں"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "You get this email once a month because you have a %(company)s account."
+msgstr "آپ کو یہ ای میل مہینے میں ایک بار ملتی ہے کیونکہ آپ کا %(company)s اکاؤنٹ ہے۔"
+
+#: .\users\templates\emails\monthly.html
+msgid "Unsubscribe"
+msgstr "ان سبسکرائب کریں"

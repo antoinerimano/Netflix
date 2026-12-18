@@ -207,5 +207,11 @@
       "espresso": "Espresso",
       "forest": "Forest"
     }
+  },
+  "emails": {
+    "title": "Emails",
+    "label": "Monthly email",
+    "hint": "Once a month, titles picked for you.",
+    "failed": "We couldn't save that. Please try again."
   }
 }

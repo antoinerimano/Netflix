@@ -262,3 +262,59 @@ msgstr "Ваш аккаунт"
 #: .\users\templates\emails\new_episodes.html
 msgid "Your shows"
 msgstr "Ваши сериалы"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "%(title)s and other picks for you"
+msgstr "%(title)s и другие подборки для вас"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "Your picks for %(month)s"
+msgstr "Ваша подборка месяца: %(month)s"
+
+#: .\users\templates\emails\monthly.html
+msgid "Find your first favorite"
+msgstr "Найдите своё первое любимое кино"
+
+#: .\users\templates\emails\monthly.html
+msgid "While you were away"
+msgstr "Пока вас не было"
+
+#: .\users\templates\emails\monthly.html
+msgid "Picked for you"
+msgstr "Подобрано для вас"
+
+#: .\users\templates\emails\monthly.html
+msgid "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you."
+msgstr "Вот что сейчас смотрят другие. Расскажите, что вам нравится, и следующие подборки будут составлены для вас."
+
+#: .\users\templates\emails\monthly.html
+msgid "It's been a while. These should be your kind of thing:"
+msgstr "Давно не виделись. Эти фильмы и сериалы должны вам понравиться:"
+
+#: .\users\templates\emails\monthly.html
+msgid "Based on what you like and watch, this month's titles:"
+msgstr "Подборка месяца по тому, что вы любите и смотрите:"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "Because you liked %(title)s"
+msgstr "Потому что вам понравилось: %(title)s"
+
+#: .\users\templates\emails\monthly.html
+msgid "Choose what I like"
+msgstr "Выбрать, что мне нравится"
+
+#: .\users\templates\emails\monthly.html
+msgid "See all my picks"
+msgstr "Открыть всю подборку"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "You get this email once a month because you have a %(company)s account."
+msgstr "Вы получаете это письмо раз в месяц, потому что у вас есть аккаунт %(company)s."
+
+#: .\users\templates\emails\monthly.html
+msgid "Unsubscribe"
+msgstr "Отписаться"

@@ -1,0 +1,17 @@
+{% load i18n %}{% autoescape off %}{# plain text: no HTML escaping, or links break (& -> &amp;) #}
+{% if user.name %}{% blocktranslate with name=user.name %}Hello {{ name }},{% endblocktranslate %}{% else %}{% translate "Hello," %}{% endif %}
+
+{% if segment == "new" %}{% translate "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you." %}{% elif segment == "quiet" %}{% translate "It's been a while. These should be your kind of thing:" %}{% else %}{% translate "Based on what you like and watch, this month's titles:" %}{% endif %}
+{% for item in items %}
+- {{ item.name }}{% if item.year %} ({{ item.year }}){% endif %}{% if item.because %}
+  {% blocktranslate with title=item.because %}Because you liked {{ title }}{% endblocktranslate %}{% endif %}
+  {{ item.link }}
+{% endfor %}
+{% if segment == "new" %}{% translate "Choose what I like" %}{% else %}{% translate "See all my picks" %}{% endif %}: {{ button_url }}
+
+--
+{% blocktranslate with company=company_name %}You get this email once a month because you have a {{ company }} account.{% endblocktranslate %}
+{% translate "Unsubscribe" %}: {{ unsubscribe_url }}{% if postal_address %}
+{{ postal_address }}{% endif %}
+{% blocktranslate with company=company_name %}This email was sent by {{ company }}. For help, contact{% endblocktranslate %} {{ support_email }}.
+{% endautoescape %}

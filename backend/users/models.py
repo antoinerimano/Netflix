@@ -2,6 +2,8 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 import uuid
 
+from django.utils import timezone
+
 
 class UserManager(BaseUserManager):
     def create_user(self, email, name, password=None, **extra_fields):
@@ -34,6 +36,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     stripe_customer_id = models.CharField(max_length=255, blank=True, null=True)
+    # the monthly email (reco/campaigns.py): off unless the person ticked it at sign-up. The accounts made
+    # before it existed were turned on (migration 0034), with no date.
+    monthly_email = models.BooleanField(default=False)
+    monthly_email_changed_at = models.DateTimeField(null=True, blank=True)  # when they said yes or no
 
     objects = UserManager()
 
@@ -42,6 +48,11 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+    def set_monthly_email(self, on):
+        if self.monthly_email != on:
+            self.monthly_email, self.monthly_email_changed_at = on, timezone.now()
+            self.save(update_fields=["monthly_email", "monthly_email_changed_at"])
 
 class Subscription(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
