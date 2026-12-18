@@ -62,6 +62,7 @@ APP_ROUTES = [re.compile(p) for p in (
     r"^/$",
     r"^/(profiles|search|movies|tv|anime|kdrama|list|register|login|create-profile|choose-subscription)/?$",
     r"^/(taste|import|calendar|history|stats|pick|ask|appearance|status)/?$",
+    r"^/try(/home)?/?$",
     r"^/(collection|lists)/[^/]+/?$",
     r"^/account/[^/]+/?$",
     r"^/watch/[^/]+/?$",

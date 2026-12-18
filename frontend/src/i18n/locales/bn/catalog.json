@@ -11,6 +11,7 @@
       "in_lang": "{{language}} ভাষায়",
       "for_you": "আপনার জন্য",
       "because": "কারণ আপনি {{title}} দেখেছেন",
+      "because_liked": "কারণ আপনার {{title}} ভালো লেগেছে",
       "genre": "আরও {{genre}}",
       "studio": "{{name}}-এর",
       "network": "{{name}}-এ",

@@ -5,6 +5,7 @@ from .views import (
     ShowFollowView, NotificationListView,
 )
 from .taste import TasteView
+from .trial import TrialHomeView, TrialView
 from .imports import ImportAniListView, ImportFilesView
 from .calendar import CalendarView
 from .history import HistoryView, HistoryItemView, HistoryPauseView, HistoryExportView
@@ -34,6 +35,8 @@ urlpatterns = [
     path("notifications/", NotificationListView.as_view()),
     path("notifications/read/", NotificationListView.as_view()),
     path("taste/", TasteView.as_view()),
+    path("trial/", TrialView.as_view()),  # "Try without an account" (ROADMAP 9.13)
+    path("trial/home/", TrialHomeView.as_view()),
     path("import/files/", ImportFilesView.as_view()),
     path("import/anilist/", ImportAniListView.as_view()),
     path("calendar/", CalendarView.as_view()),

@@ -11,6 +11,7 @@
       "in_lang": "باللغة {{language}}",
       "for_you": "من أجلك",
       "because": "لأنك شاهدت {{title}}",
+      "because_liked": "لأنك أحببت {{title}}",
       "genre": "المزيد من {{genre}}",
       "studio": "من {{name}}",
       "network": "على {{name}}",

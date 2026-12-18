@@ -10,6 +10,7 @@ import { AuthContext } from './AuthContext';
 import { clearSession } from '../utils/session';
 import { Button, Field } from '../design';
 import { AuthAlert, AuthLayout, EMAIL_RE, passwordHint, PasswordField, passwordProblem } from './auth/AuthLayout';
+import TryLink from './trial/TryLink';
 
 const Register = () => {
   const { t } = useTranslation('auth');
@@ -130,6 +131,7 @@ const Register = () => {
           {t('actions.continue')}
         </Button>
       </form>
+      <TryLink />
     </AuthLayout>
   );
 };

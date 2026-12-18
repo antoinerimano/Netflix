@@ -6,6 +6,7 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: clip; /* the entrance zoom (profiles-in) made phones widen the page for a moment */
   background:
     radial-gradient(70% 55% at 50% 0%, rgba(var(--color-brand-rgb), 0.12), transparent 70%),
     var(--color-bg-deep);
@@ -673,6 +674,7 @@
   transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-slow) var(--ease-out);
 }
 .taste-card__name {
+  max-width: 100%; /* a long name made the whole page wider on phones */
   overflow: hidden;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);

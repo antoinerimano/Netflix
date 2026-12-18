@@ -6,8 +6,10 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createProfile } from '../api/userApi';
+import { saveTaste } from '../api/recoApi';
 import ProfileForm, { EMPTY_PROFILE } from './profiles/ProfileForm';
 import { setActiveProfile } from '../utils/activeProfile';
+import { clearTrial, readTrial, takeTrialTarget } from '../utils/trial';
 import './profiles/profiles.css';
 
 const CreateProfile = () => {
@@ -17,8 +19,25 @@ const CreateProfile = () => {
 
   const save = async (values) => {
     const created = await createProfile(userId, { ...values, user: userId });
+    // tried without an account (/try): its picks are this profile's first likes, no need to ask
+    // again. Not for a Kids profile: they weren't picked for a child.
+    const picks = created?.id && !created.is_kids ? readTrial()?.ids || [] : [];
+    let liked = false;
+    if (picks.length) {
+      try {
+        liked = (await saveTaste(created.id, picks)).liked > 0;
+      } catch {
+        /* asked on /taste instead */
+      }
+    }
     if (created?.id) setActiveProfile(created);
-    navigate(created?.id ? '/taste' : '/', { replace: true });
+    if (!created?.id) navigate('/', { replace: true });
+    else if (!liked) navigate('/taste', { replace: true }); // it goes on to the title asked for
+    else {
+      const target = takeTrialTarget();
+      clearTrial();
+      navigate(target, { replace: true });
+    }
   };
 
   return (

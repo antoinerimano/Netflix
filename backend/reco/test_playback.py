@@ -13,6 +13,7 @@ class ProviderOrderTests(TestCase):
         cache.clear()
         Provider.objects.all().delete()  # migration 0012 seeds the original ones
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_user("viewer@example.com", "V", "pw-v-12345!"))
 
     def make(self, key, priority, **kw):
         return Provider.objects.create(key=key, label=key.upper(), domain=f"https://{key}.test",
@@ -21,6 +22,11 @@ class ProviderOrderTests(TestCase):
     def order(self):
         cache.clear()
         return [p["key"] for p in self.client.get("/api/providers/").json()]
+
+    def test_signed_out_gets_no_sources(self):
+        """Playing needs an account (ROADMAP 9.13): the links aren't given to anyone else."""
+        self.make("first", 1)
+        self.assertEqual(APIClient().get("/api/providers/").status_code, 401)
 
     def test_the_scout_ranks_sources_without_a_success_rate(self):
         self.make("first", 1)                      # never checked: an average source

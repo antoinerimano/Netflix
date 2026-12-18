@@ -11,6 +11,7 @@
       "in_lang": "{{language}}の作品",
       "for_you": "あなたへのおすすめ",
       "because": "{{title}}を観た方へ",
+      "because_liked": "「{{title}}」が好きなあなたに",
       "genre": "{{genre}}をもっと",
       "studio": "{{name}}の作品",
       "network": "{{name}}で配信",

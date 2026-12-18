@@ -132,5 +132,7 @@ class ScoutAnimeTests(TestCase):
         p.refresh_from_db()
         self.assertEqual(p.scout_anime, 0.5)
         self.assertIn("anime 1/2", p.scout_check)
-        res = APIClient().get("/api/providers/")
+        client = APIClient()
+        client.force_authenticate(User.objects.create_user("viewer@example.com", "V", "pw-v-12345!"))
+        res = client.get("/api/providers/")
         self.assertEqual(res.data[0]["scout_anime"], 0.5)

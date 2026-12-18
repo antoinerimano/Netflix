@@ -1,0 +1,30 @@
+{
+  "cta": "Essayer sans compte",
+  "resume": "Retrouver mes choix",
+  "title": "Qu'avez-vous envie de regarder ?",
+  "subtitle": "Choisissez une ambiance ou quelques titres : votre accueil est créé à partir d'eux.",
+  "moods": "Choisissez une ambiance",
+  "orTitles": "Ou choisissez des titres que vous aimez",
+  "create": "Créer mon compte",
+  "home": {
+    "title": "Cette page est faite pour vous",
+    "body": "Créez votre compte pour regarder. Vos goûts sont conservés.",
+    "change": "Changer mes goûts"
+  },
+  "feedEnd": "Ça vous plaît ?",
+  "gate": {
+    "title": "Créez votre compte pour regarder",
+    "body": "Vous reviendrez directement à ce titre.",
+    "bodyTrial": "Vos goûts sont conservés et vous reviendrez directement à ce titre."
+  },
+  "presets": {
+    "thrills": "Frissons",
+    "anime": "Anime",
+    "kdrama": "K-drama",
+    "scifi": "Science-fiction",
+    "comedy": "Comédie",
+    "action": "Action",
+    "romance": "Romance",
+    "family": "En famille"
+  }
+}

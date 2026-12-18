@@ -679,3 +679,39 @@ visitors see on the first screen), the bigger ones after.
         Ask FMHY to grade the site and ahoylist to add it (GitHub yarrlist/AhoyList,
         r/ahoylistnet). Lead with what nobody else has (TV remote, kids profiles, 13 languages,
         Ask Taurus). The landing page (alioupganghd.store) says the same.
+[x] 9.13 Try without an account, personalized (asked for 2026-12-18; 9.7 done the right way)
+        9.7 was dropped because a signed-out visitor got nothing personal. Here the recommendations
+        are the trial.
+        /try ("Try without an account" on the sign-in and sign-up pages): 8 moods (thrills, anime,
+        K-drama, sci-fi, comedy, action, romance, family), one press each, or 3 to 20 titles.
+        /try?preset=anime goes straight to a mood (a link for a video or a bio).
+        /try/home: the banner and rows made from them ("For you", "Because you liked Heat", genres,
+        hidden gems, popular), "Create my account", "Change my tastes". / leads there too.
+        Phone held upright: one title per screen, swiped like short videos: poster, the trailer clip
+        of the title on screen (muted, sound button), why it's there, Play, More info; Back returns
+        to the same title.
+        Playing needs an account: /watch/... signed out shows the title's picture and "Create your
+        account to watch" / Sign in / Go back; GET /api/providers/ asks for a sign-in too (it was
+        public, and so was the player). Title pages and trailers stay open to everyone.
+        After sign-up: the picks become the first profile's likes (/taste is skipped, except for a
+        Kids profile), then the title they wanted opens. Signing in to an existing account forgets
+        the trial.
+        Backend reco/trial.py: GET /api/trial/ and /api/trial/home/?titles= or ?preset=, public,
+        cached 30 min, 60/min per IP (THROTTLE_TRIAL_RATE). Nothing saved, no migration, no AI.
+        Nothing above R; unrated titles only when they're family ones; the family mood stays at PG.
+        Its own ranking, not the home page's: on the real catalog (105,000 titles) the ranker put
+        unknown titles first (Interstellar + Inception + The Matrix -> "Bikini Hackers"). Only titles
+        with 300+ votes (anime / K-drama 20+), by closeness to the picks, shared genres, rating and
+        votes -> The Matrix Reloaded, Total Recall, Ad Astra, 2001.
+        To look at: does the real home page (build_home_payload_exact) need the same floor? Seen on the
+        local ranker only, not on the production one.
+        Measured (local copy of the catalog): first page 3 s (embeddings loading), then 0.1-0.2 s.
+        Also fixed: a long title made /taste wider than the phone.
+        Later (V2): "your taste in a sentence", live likes / dislikes, a temporary My List. Maybe: A or B
+        duel, shared taste link. Not planned: locked rows (playing is the only lock).
+        Tests: reco/test_trial.py (8), reco/test_playback.py (+1), utils/trial.test.js (3),
+        feedItems.test.js (2), e2e/tests/trial.spec.js (7: the whole way with arrows / OK / Back,
+        moods, existing account, focus overlap in English and Arabic, phone feed, small phone in 4
+        languages).
+        Deploy: FIRST set the production variable HEALTHCHECK_URL to https://tauruss.top/api/status/
+        (it was /api/providers/, which now answers 401: the deploy's health check would fail).

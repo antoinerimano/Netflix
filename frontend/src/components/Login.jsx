@@ -13,6 +13,8 @@ import { MailIcon } from '../design/icons';
 import { AuthAlert, AuthLayout, EMAIL_RE, PasswordField } from './auth/AuthLayout';
 import { setActiveProfile } from '../utils/activeProfile';
 import { clearSession } from '../utils/session';
+import TryLink from './trial/TryLink';
+import { clearTrial } from '../utils/trial';
 
 function signInError(err) {
   const status = err?.response?.status;
@@ -154,6 +156,7 @@ const Login = () => {
       if (profiles.length > 1 && !(data.user.is_staff && location.state?.from?.pathname?.startsWith('/admin/'))) {
         localStorage.removeItem('activeProfileId');
         localStorage.removeItem('activeProfile');
+        clearTrial(); // this account has its own tastes
         navigate('/profiles', { replace: true, state: { from: location.state?.from } });
         return;
       }
@@ -178,6 +181,7 @@ const Login = () => {
         return;
       }
 
+      clearTrial(); // this account has its own tastes
       // back where the user was going (a title, their list...): it was always home before
       const from = location.state?.from;
       const target = from?.pathname && !['/login', '/register', '/profiles'].includes(from.pathname)
@@ -223,6 +227,7 @@ const Login = () => {
           {t('signIn.submit')}
         </Button>
       </form>
+      <TryLink />
       <ForgotPassword open={forgotOpen} onClose={() => setForgotOpen(false)} initialEmail={email.trim()} />
     </AuthLayout>
   );
