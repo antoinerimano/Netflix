@@ -1,0 +1,30 @@
+{
+  "cta": "Prova senza account",
+  "resume": "Torna alle mie scelte",
+  "title": "Cosa hai voglia di guardare?",
+  "subtitle": "Scegli un'atmosfera o qualche titolo: la tua home nasce da lì.",
+  "moods": "Scegli un'atmosfera",
+  "orTitles": "Oppure scegli titoli che ti piacciono",
+  "create": "Crea il mio account",
+  "home": {
+    "title": "Questa pagina è fatta per te",
+    "body": "Crea il tuo account per guardare. I tuoi gusti vengono conservati.",
+    "change": "Cambia i miei gusti"
+  },
+  "feedEnd": "Ti piace quello che vedi?",
+  "gate": {
+    "title": "Crea il tuo account per guardare",
+    "body": "Tornerai subito a questo titolo.",
+    "bodyTrial": "I tuoi gusti vengono conservati e tornerai subito a questo titolo."
+  },
+  "presets": {
+    "thrills": "Brividi",
+    "anime": "Anime",
+    "kdrama": "K-drama",
+    "scifi": "Fantascienza",
+    "comedy": "Commedia",
+    "action": "Azione",
+    "romance": "Romantico",
+    "family": "In famiglia"
+  }
+}

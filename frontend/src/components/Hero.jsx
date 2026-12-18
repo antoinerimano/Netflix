@@ -30,7 +30,8 @@ export function heroArtwork(t) {
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-const Hero = ({ hero: title }) => {
+// guest: no account (components/trial): "Surprise me" needs a profile
+const Hero = ({ hero: title, guest = false }) => {
   const { t } = useTranslation('catalog');
   const navigate = useNavigate();
   const rootRef = useRef(null);
@@ -181,7 +182,7 @@ const Hero = ({ hero: title }) => {
             {t('options.moreInfo')}
           </Button>
           {/* can't decide: one title that fits (components/pick/PickPage.jsx) */}
-          <Button variant="glass" size="lg" icon={<DiceIcon />} label={t('pick.surprise')} onClick={() => navigate('/pick?surprise=1')} />
+          {guest ? null : <Button variant="glass" size="lg" icon={<DiceIcon />} label={t('pick.surprise')} onClick={() => navigate('/pick?surprise=1')} />}
         </div>
       </div>
 

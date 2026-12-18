@@ -481,7 +481,7 @@ const Row = ({ title: shownTitle, analyticsTitle, movies, variant }) => {
           navigate(getDetailPath(t));
         }}
         onRemoveResume={options?.movie?.resume ? () => removeFromContinueWatching(null, options.movie) : undefined}
-        onNotInterested={options?.movie && !options.movie.resume ? () => handleNotInterested(null, options.movie) : undefined}
+        onNotInterested={options?.movie && !options.movie.resume && localStorage.getItem('activeProfileId') ? () => handleNotInterested(null, options.movie) : undefined}
       />
     </section>
   );

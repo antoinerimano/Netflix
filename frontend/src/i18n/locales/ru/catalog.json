@@ -11,6 +11,7 @@
       "in_lang": "Язык: {{language}}",
       "for_you": "Для вас",
       "because": "Потому что вы смотрели «{{title}}»",
+      "because_liked": "Потому что вам понравилось: {{title}}",
       "genre": "Ещё: {{genre}}",
       "studio": "От {{name}}",
       "network": "На {{name}}",

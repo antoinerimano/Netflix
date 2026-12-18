@@ -1160,7 +1160,7 @@ def _row_params(row_type, profile):
     kind, _, arg = row_type.partition(":")
     if kind in ("in_lang", "lang_trending"):
         return {"language": to_app_language(profile.language_preference, "") or profile.language_preference or ""}
-    if kind == "because" and arg.isdigit():
+    if kind in ("because", "because_liked") and arg.isdigit():
         return {"title_id": int(arg)}
     if kind == "genre":
         return {"genre": arg}
