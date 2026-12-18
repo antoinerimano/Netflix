@@ -34,6 +34,9 @@
 .auth__link:hover {
   text-decoration-color: currentColor;
 }
+.auth__try {
+  margin-top: var(--space-4);
+}
 .auth__row {
   display: flex;
   justify-content: flex-end;

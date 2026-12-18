@@ -1,0 +1,30 @@
+{
+  "cta": "Try without an account",
+  "resume": "Back to my picks",
+  "title": "What do you feel like watching?",
+  "subtitle": "Choose a mood or a few titles: your home page is built from them.",
+  "moods": "Pick a mood",
+  "orTitles": "Or pick titles you like",
+  "create": "Create my account",
+  "home": {
+    "title": "This page was made for you",
+    "body": "Create your account to watch. Your tastes are kept.",
+    "change": "Change my tastes"
+  },
+  "feedEnd": "Like what you see?",
+  "gate": {
+    "title": "Create your account to watch",
+    "body": "You'll come right back to this title.",
+    "bodyTrial": "Your tastes are kept, and you'll come right back to this title."
+  },
+  "presets": {
+    "thrills": "Thrills",
+    "anime": "Anime",
+    "kdrama": "K-drama",
+    "scifi": "Sci-fi",
+    "comedy": "Comedy",
+    "action": "Action",
+    "romance": "Romance",
+    "family": "Family"
+  }
+}

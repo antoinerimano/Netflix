@@ -11,10 +11,10 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchTasteTitles, saveTaste } from '../../api/recoApi';
 import { Button, EmptyState, Skeleton, friendlyError } from '../../design';
-import { CheckIcon } from '../../design/icons';
-import { IMG, tmdbImage } from '../../utils/tmdbImage';
 import { getActiveProfileId } from '../../utils/activeProfile';
 import { setBackHandler } from '../../tv/spatialNavigation';
+import { clearTrial, takeTrialTarget } from '../../utils/trial';
+import TasteCard from './TasteCard';
 import '../PosterCard.css';
 import './profiles.css';
 
@@ -64,7 +64,12 @@ export default function TastePage() {
       return next;
     });
 
-  const goHome = useCallback(() => navigate('/', { replace: true }), [navigate]);
+  // home, or the title that asked for the account (components/trial/WatchGate.jsx)
+  const goHome = useCallback(() => {
+    const target = takeTrialTarget();
+    clearTrial();
+    navigate(target, { replace: true });
+  }, [navigate]);
   useEffect(() => setBackHandler(goHome), [goHome]);
 
   const finish = async () => {
@@ -114,30 +119,7 @@ export default function TastePage() {
             const on = picked.has(item.id);
             return (
               <li key={item.id}>
-                <button
-                  type="button"
-                  className={`taste-card${on ? ' is-picked' : ''}`}
-                  aria-pressed={on}
-                  data-tv-start={idx === 0 ? '' : undefined}
-                  onClick={() => toggle(item.id)}
-                >
-                  <span className="poster-card__art">
-                    <span className="poster-card__fallback">{item.title}</span>
-                    {item.poster ? (
-                      <img
-                        src={tmdbImage(item.poster, IMG.poster)}
-                        alt=""
-                        loading={idx < 12 ? 'eager' : 'lazy'}
-                        decoding="async"
-                      />
-                    ) : null}
-                    <span className="taste-card__check" aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                  </span>
-                  <span className="taste-card__name">{item.title}</span>
-                  {item.release_year ? <span className="taste-card__year">{item.release_year}</span> : null}
-                </button>
+                <TasteCard item={item} picked={on} onToggle={toggle} eager={idx < 12} start={idx === 0} />
               </li>
             );
           })}

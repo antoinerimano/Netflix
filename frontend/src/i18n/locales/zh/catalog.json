@@ -11,6 +11,7 @@
       "in_lang": "{{language}}作品",
       "for_you": "为你推荐",
       "because": "因为你看过《{{title}}》",
+      "because_liked": "因为你喜欢《{{title}}》",
       "genre": "更多{{genre}}",
       "studio": "来自 {{name}}",
       "network": "{{name}} 出品",

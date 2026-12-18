@@ -174,6 +174,10 @@ class Command(BaseCommand):
                 landscape_image=f"https://image.tmdb.org/t/p/w780/e2e-{tmdb_id}-wide.jpg",
             )
 
+        # rated PG-13, as TMDB would have it: a visitor without an account ("Try without an
+        # account", reco/trial.py) only sees unrated titles when they're family ones
+        Title.objects.filter(maturity__isnull=True).exclude(genre__icontains="Family").update(maturity=2)
+
         # Top 10 rows (TMDB trending, sync_tmdb_charts) and the streaming services in the US, the
         # tests' browser region (watch_services.py): every title on Netflix (a home row needs 10),
         # three on Prime Video (the browse filter only)
