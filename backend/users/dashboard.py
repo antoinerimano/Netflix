@@ -75,7 +75,7 @@ JOB_INFO = {
     "build_home_snapshots": ("Recommendations & home pages", "Every 2 hours", "Builds each profile's home page"),
     "notify_new_episodes": ("Recommendations & home pages", "Every 3 hours", "Alerts for new episodes of followed shows"),
     "monthly_email": ("Recommendations & home pages", "Every day 15:00",
-                      "The month's picks by email: tests to staff, then the approved one, a few hundred a day"),
+                      "The month's picks by email: tests to staff on the 2nd, then everybody, a few hundred a day"),
     "tag_titles": ("AI", "Every night 04:00", "Moods / themes / pacing tags by Claude (batch, within the AI budget)"),
     "translate_titles": ("AI", "Every night 03:30", "Overviews TMDB lacks, translated by Claude (within the AI budget)"),
     "check_providers": ("Health & safety", "Every 15 minutes", "Checks streaming providers are up, switches dead domains"),
