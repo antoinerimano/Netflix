@@ -25,6 +25,7 @@ JOBS = [
     ("sync_tmdb_daily_episodes", "New episodes sync", timedelta(hours=8)),
     ("notify_new_episodes", "New episode alerts", timedelta(hours=8)),
     ("build_home_snapshots", "Home pages build", timedelta(hours=6)),
+    ("monthly_email", "Monthly email", timedelta(hours=30)),
     ("sync_tmdb_new_releases", "New movies (just released)", timedelta(hours=30)),
     # the command keeps its old name (its JobRun history, the crontab): it runs every Sunday
     ("sync_tmdb_monthly", "New titles from TMDB (weekly)", timedelta(days=8)),
@@ -73,6 +74,8 @@ JOB_INFO = {
     "train_ranker": ("Recommendations & home pages", "Sundays 07:30", "Learns from last month's clicks how to order the rows"),
     "build_home_snapshots": ("Recommendations & home pages", "Every 2 hours", "Builds each profile's home page"),
     "notify_new_episodes": ("Recommendations & home pages", "Every 3 hours", "Alerts for new episodes of followed shows"),
+    "monthly_email": ("Recommendations & home pages", "Every day 15:00",
+                      "The month's picks by email: tests to staff, then the approved one, a few hundred a day"),
     "tag_titles": ("AI", "Every night 04:00", "Moods / themes / pacing tags by Claude (batch, within the AI budget)"),
     "translate_titles": ("AI", "Every night 03:30", "Overviews TMDB lacks, translated by Claude (within the AI budget)"),
     "check_providers": ("Health & safety", "Every 15 minutes", "Checks streaming providers are up, switches dead domains"),

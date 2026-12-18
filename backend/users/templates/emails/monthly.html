@@ -1,0 +1,32 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block subject %}{% blocktranslate %}Your picks for {{ month }}{% endblocktranslate %}{% endblock %}
+{% block preheader %}{% for item in items|slice:":3" %}{{ item.name }}{% if not forloop.last %} · {% endif %}{% endfor %}{% endblock %}
+{% block eyebrow %}{{ month }}{% endblock %}
+{% block heading %}{% if segment == "new" %}{% translate "Find your first favorite" %}{% elif segment == "quiet" %}{% translate "While you were away" %}{% else %}{% translate "Picked for you" %}{% endif %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 18px 0;">{% if segment == "new" %}{% translate "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you." %}{% elif segment == "quiet" %}{% translate "It's been a while. These should be your kind of thing:" %}{% else %}{% translate "Based on what you like and watch, this month's titles:" %}{% endif %}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px 0; border-top:1px solid #eeebe6;">
+  {% for item in items %}
+  <tr>
+    <td width="76" style="width:76px; padding:14px 0; border-bottom:1px solid #eeebe6; vertical-align:top;">
+      <a href="{{ item.link }}" target="_blank" style="text-decoration:none;">{% if item.poster %}<img src="{{ item.poster }}" width="76" height="114" alt="" style="display:block; border:0; width:76px; height:114px; border-radius:8px; background-color:#f6f4f1;">{% endif %}</a>
+    </td>
+    <td style="padding:14px 16px; border-bottom:1px solid #eeebe6; vertical-align:middle;">
+      <a href="{{ item.link }}" target="_blank" style="display:block; font-family:'Space Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif; font-size:17px; line-height:23px; font-weight:700; color:#111114; text-decoration:none;"><bdi>{{ item.name }}</bdi>{% if item.year %} <span style="font-weight:400; color:#6b6873;">({{ item.year }})</span>{% endif %}</a>
+      {% if item.because %}<span style="display:block; margin-top:4px; font-size:14px; line-height:20px; color:#6b6873;">{% blocktranslate with title=item.because %}Because you liked {{ title }}{% endblocktranslate %}</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px 0;">
+  <tr>
+    <td align="center" bgcolor="#e50914" style="background-color:#e50914; border-radius:999px;">
+      <a href="{{ button_url }}" target="_blank"
+         style="display:inline-block; padding:15px 34px; font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:17px; line-height:20px; font-weight:700; letter-spacing:0.2px; color:#ffffff; text-decoration:none; border-radius:999px;">{% if segment == "new" %}{% translate "Choose what I like" %}{% else %}{% translate "See all my picks" %}{% endif %}&nbsp;{% if text_dir == "rtl" %}&larr;{% else %}&rarr;{% endif %}</a>
+    </td>
+  </tr>
+</table>
+{% endblock %}
+{% block footer_note %}{% blocktranslate with company=company_name %}You get this email once a month because you have a {{ company }} account.{% endblocktranslate %}<br>
+<a href="{{ unsubscribe_url }}" style="color:#5f5c66; text-decoration:underline;">{% translate "Unsubscribe" %}</a>{% if postal_address %}<br>{{ postal_address }}{% endif %}<br><br>{% endblock %}

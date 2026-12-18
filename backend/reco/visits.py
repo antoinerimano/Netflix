@@ -37,7 +37,7 @@ BOT_RE = re.compile(r"bot|crawl|spider|slurp|headless|lighthouse|preview|faceboo
 # app pages whose next part is an id or a token (App.jsx): stored without it
 DYNAMIC = {
     "movies": 1, "tv": 1, "watch": 1, "actor": 1, "lists": 1, "l": 1, "collection": 1, "account": 1,
-    "reset-password": 2, "confirm-email-change": 2,
+    "reset-password": 2, "confirm-email-change": 2, "unsubscribe": 1,
 }
 
 

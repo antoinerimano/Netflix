@@ -216,5 +216,11 @@
       "espresso": "Café",
       "forest": "Floresta"
     }
+  },
+  "emails": {
+    "title": "E-mails",
+    "label": "E-mail mensal",
+    "hint": "Uma vez por mês, títulos escolhidos para você.",
+    "failed": "Não foi possível salvar. Tente de novo."
   }
 }

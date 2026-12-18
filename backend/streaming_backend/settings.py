@@ -198,6 +198,17 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default=EMAIL_HOST_USER or "webmaster@localhost")
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", default=DEFAULT_FROM_EMAIL)
 
+# ---- The monthly email (reco/campaigns.py): Brevo, never the account above ----
+BREVO_SMTP_HOST = env("BREVO_SMTP_HOST", default="smtp-relay.brevo.com")
+BREVO_SMTP_PORT = env.int("BREVO_SMTP_PORT", default=587)
+BREVO_SMTP_USER = env("BREVO_SMTP_USER", default="")
+BREVO_SMTP_PASSWORD = env("BREVO_SMTP_PASSWORD", default="")  # xsmtpsib-...
+BREVO_API_KEY = env("BREVO_API_KEY", default="")  # xkeysib-..., optional: bounces and spam complaints
+CAMPAIGN_FROM_EMAIL = env("CAMPAIGN_FROM_EMAIL", default="")  # "Taurus <someone@the domain Brevo knows>"
+CAMPAIGN_POSTAL_ADDRESS = env("CAMPAIGN_POSTAL_ADDRESS", default="")  # at the bottom of the email
+# Brevo's free plan: 300 a day, a few kept for the tests
+CAMPAIGN_DAILY_LIMIT = env.int("CAMPAIGN_DAILY_LIMIT", default=290)
+
 # ---- Billing (local, no payment provider yet) ----
 PREMIUM_PRICE = env("PREMIUM_PRICE", default="9.99")
 PREMIUM_CURRENCY = env("PREMIUM_CURRENCY", default="USD")

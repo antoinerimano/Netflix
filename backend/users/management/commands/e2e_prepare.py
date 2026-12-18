@@ -229,3 +229,13 @@ class Command(BaseCommand):
             {"row_type": "for_you", "title": "For you", "items": mine("Heat", "Amélie")},
             {"row_type": "popular", "title": "Popular right now", "items": mine("Breaking Bad", "Toy Story")},
         ]})
+
+        # the monthly email's "Unsubscribe" link (an account of its own: e2e/tests/monthly-email.spec.js)
+        from reco.models import MailCampaign, MailSend
+
+        reader = User.objects.create_user("reader@example.test", "Reader", E2E_PASSWORD, monthly_email=True)
+        MailSend.objects.create(
+            campaign=MailCampaign.objects.create(month="2026-01-01", status=MailCampaign.DONE), user=reader,
+            token="e2e-mail-token", status=MailSend.SENT, segment="new", variant="month", language="en",
+            titles=[Title.objects.get(title="Heat").id], sent_at=timezone.now(),
+        )

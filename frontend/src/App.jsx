@@ -30,6 +30,7 @@ const PickPage = lazy(() => import('./components/pick/PickPage'));
 const AskPage = lazy(() => import('./components/ask/AskPage'));
 const ConfirmPasswordReset = lazy(() => import('./components/ConfirmPasswordReset'));
 const ConfirmEmailChange = lazy(() => import('./components/ConfirmEmailChange'));
+const UnsubscribePage = lazy(() => import('./components/UnsubscribePage'));
 const WatchPage = lazy(() => import('./components/WatchPage'));
 const DesignSystemPage = lazy(() => import('./design/DesignSystemPage'));
 const TryPage = lazy(() => import('./components/trial/TryPage'));
@@ -197,6 +198,8 @@ function App() {
         <Route path="/reset-password/:uid/:token" element={<ConfirmPasswordReset />} />
         <Route path="/confirm-email-change" element={<ConfirmEmailChange />} />
         <Route path="/confirm-email-change/:userId/:token" element={<ConfirmEmailChange />} />
+        {/* the "Unsubscribe" link of the monthly email (ROADMAP 9.14): signed in or not */}
+        <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
         {/* playing needs an account (ROADMAP 9.13); browsing and the title pages don't */}
         <Route
           path="/watch/:id"

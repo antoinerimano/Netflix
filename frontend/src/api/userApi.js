@@ -90,9 +90,9 @@ export const loginUser = async (email, password) => {
   return res.data;
 };
 
-export const registerUser = async (name, email, password) => {
+export const registerUser = async (name, email, password, monthlyEmail = false) => {
   try {
-    const res = await http.post(`/users/register/`, { name, email, password });
+    const res = await http.post(`/users/register/`, { name, email, password, monthly_email: monthlyEmail });
     return res.data;
   } catch (error) {
     const data = error?.response?.data;
@@ -154,4 +154,16 @@ export const fetchAccount = async (userId) => {
   const id = encodeURIComponent(userId);
   const [user, profiles] = await Promise.all([http.get(`/users/${id}/`), http.get(`/users/${id}/profiles/`)]);
   return { ...user.data, profiles: profiles.data };
+};
+
+/** The monthly email (backend reco/campaigns.py): on / off, from the account page */
+export const setMonthlyEmail = async (userId, on) => {
+  const res = await http.patch(`/users/${encodeURIComponent(userId)}/`, { monthly_email: on });
+  return res.data;
+};
+
+/** The "Unsubscribe" link of the monthly email: works signed out */
+export const changeMailSubscription = async (token, subscribe) => {
+  const res = await http.post(`/mail/unsubscribe/${encodeURIComponent(token)}/`, { subscribe });
+  return res.data;
 };

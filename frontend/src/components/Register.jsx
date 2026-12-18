@@ -8,7 +8,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { loginUser, registerUser } from '../api/userApi';
 import { AuthContext } from './AuthContext';
 import { clearSession } from '../utils/session';
-import { Button, Field } from '../design';
+import { Button, Field, Switch } from '../design';
 import { AuthAlert, AuthLayout, EMAIL_RE, passwordHint, PasswordField, passwordProblem } from './auth/AuthLayout';
 import TryLink from './trial/TryLink';
 
@@ -18,6 +18,7 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [monthlyEmail, setMonthlyEmail] = useState(false); // off until they say yes (consent)
   const [touched, setTouched] = useState({});
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -49,7 +50,7 @@ const Register = () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await registerUser(name.trim(), email.trim(), password);
+      const data = await registerUser(name.trim(), email.trim(), password, monthlyEmail);
       // the sign-up answer carries the tokens; sign in only if it didn't
       const session = data?.access ? data : await loginUser(email.trim(), password);
       // a new account: nothing of a session left in this browser (its profile id was still sent
@@ -127,6 +128,7 @@ const Register = () => {
           error={confirmError}
           ok={confirmOk}
         />
+        <Switch checked={monthlyEmail} onChange={setMonthlyEmail} label={t('signUp.monthly')} description={t('signUp.monthlyHint')} />
         <Button type="submit" variant="primary" size="lg" block loading={loading}>
           {t('actions.continue')}
         </Button>

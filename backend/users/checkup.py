@@ -74,6 +74,7 @@ FIX_COMMANDS = {
     "trailer_worker": "on the mini PC: tail -50 ~/Desktop/Netflix/trailer-worker/run.log   (then: crontab -l, ~/Desktop/Netflix/trailer-worker/run.sh)",
     "import_providers": "on the mini PC: tail -50 ~/taurus/provider_scraper/run.log   (then: crontab -l, ~/taurus/provider_scraper/run.sh)",
     "tag_titles": f"{_EXEC} tag_titles",
+    "monthly_email": f"{_EXEC} monthly_email --status   (log: /var/log/taurus_monthly_email.log)",
     "sync_tmdb_related": f"{_EXEC} sync_tmdb_related",
     "sync_tmdb_charts": f"{_EXEC} sync_tmdb_charts   (log: /var/log/taurus_charts.log)",
     "sync_tmdb_watch_providers": f"{_EXEC} sync_tmdb_watch_providers   (log: /var/log/taurus_watch_providers.log)",

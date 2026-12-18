@@ -216,5 +216,11 @@
       "espresso": "Espresso",
       "forest": "Bosque"
     }
+  },
+  "emails": {
+    "title": "Correos",
+    "label": "Correo mensual",
+    "hint": "Una vez al mes, títulos elegidos para ti.",
+    "failed": "No pudimos guardarlo. Inténtalo de nuevo."
   }
 }

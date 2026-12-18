@@ -216,5 +216,11 @@
       "espresso": "Expresso",
       "forest": "Forêt"
     }
+  },
+  "emails": {
+    "title": "E-mails",
+    "label": "E-mail du mois",
+    "hint": "Une fois par mois, des titres choisis pour vous.",
+    "failed": "Impossible d'enregistrer. Veuillez réessayer."
   }
 }

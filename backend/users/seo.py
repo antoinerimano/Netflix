@@ -68,6 +68,7 @@ APP_ROUTES = [re.compile(p) for p in (
     r"^/watch/[^/]+/?$",
     r"^/reset-password/[^/]+/[^/]+/?$",
     r"^/confirm-email-change(/[^/]+/[^/]+)?/?$",
+    r"^/unsubscribe/[^/]+/?$",
     r"^/admin(/.*)?$",
 )]
 

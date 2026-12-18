@@ -1,5 +1,8 @@
-from datetime import timezone
+import secrets
+
+from django.conf import settings
 from django.db import models
+from django.utils import timezone
 from users.models import Title, Profile
 
 
@@ -408,3 +411,62 @@ class PlaybackReport(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["provider_key", "-created_at"])]
+
+
+# ---------- The monthly email (reco/campaigns.py, ROADMAP 9.14) ----------
+
+class MailCampaign(models.Model):
+    """One month's email. Nothing is sent before someone approves it in the admin."""
+    DRAFT, APPROVED, PAUSED, DONE, EXPIRED = "draft", "approved", "paused", "done", "expired"
+    STATUSES = [
+        (DRAFT, "Waiting for approval"), (APPROVED, "Sending"), (PAUSED, "Paused"),
+        (DONE, "Done"), (EXPIRED, "Never approved"),
+    ]
+
+    month = models.DateField(unique=True)  # its first day
+    status = models.CharField(max_length=10, choices=STATUSES, default=DRAFT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    tested_at = models.DateTimeField(null=True, blank=True)  # the tests went to staff
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    pause_reason = models.CharField(max_length=300, blank=True, default="")
+    resumed_at = models.DateTimeField(null=True, blank=True)  # after a pause: judged on what follows
+    finished_at = models.DateTimeField(null=True, blank=True)
+    reported_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.month:%B %Y}"
+
+    @property
+    def tag(self):
+        return f"monthly-{self.month:%Y-%m}"
+
+
+def mail_token():
+    return secrets.token_urlsafe(24)
+
+
+class MailSend(models.Model):
+    """The month's email to one account: what it got, and what it did with it."""
+    SENDING, SENT, FAILED = "sending", "sent", "failed"
+    STATUSES = [(SENDING, "Sending"), (SENT, "Sent"), (FAILED, "Refused")]
+    ACTIVE, QUIET, NEW = "active", "quiet", "new"
+    SEGMENTS = [(ACTIVE, "Active"), (QUIET, "Away for a while"), (NEW, "Never watched")]
+    TITLES, MONTH = "title", "month"
+    VARIANTS = [(TITLES, "a title's name"), (MONTH, "the month")]
+
+    campaign = models.ForeignKey(MailCampaign, on_delete=models.CASCADE, related_name="sends")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mail_sends")
+    token = models.CharField(max_length=40, unique=True, default=mail_token)  # its links
+    status = models.CharField(max_length=10, choices=STATUSES, default=SENDING)
+    segment = models.CharField(max_length=10, choices=SEGMENTS)
+    variant = models.CharField(max_length=10, choices=VARIANTS)  # what the subject says
+    language = models.CharField(max_length=10)
+    titles = models.JSONField(default=list)  # title ids, in the email's order
+    sent_at = models.DateTimeField(db_index=True)
+    clicked_at = models.DateTimeField(null=True, blank=True)
+    unsubscribed_at = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["campaign", "user"], name="uniq_mail_campaign_user")]

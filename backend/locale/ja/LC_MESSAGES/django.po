@@ -259,3 +259,59 @@ msgstr "あなたのアカウント"
 #: .\users\templates\emails\new_episodes.html
 msgid "Your shows"
 msgstr "フォロー中の番組"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "%(title)s and other picks for you"
+msgstr "「%(title)s」など、あなたへのおすすめ"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "Your picks for %(month)s"
+msgstr "今月のおすすめ（%(month)s）"
+
+#: .\users\templates\emails\monthly.html
+msgid "Find your first favorite"
+msgstr "最初のお気に入りを見つけよう"
+
+#: .\users\templates\emails\monthly.html
+msgid "While you were away"
+msgstr "お留守の間に"
+
+#: .\users\templates\emails\monthly.html
+msgid "Picked for you"
+msgstr "あなたへのおすすめ"
+
+#: .\users\templates\emails\monthly.html
+msgid "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you."
+msgstr "今、みんなが見ている作品です。好きな作品を教えていただくと、次からはあなたに合わせて選びます。"
+
+#: .\users\templates\emails\monthly.html
+msgid "It's been a while. These should be your kind of thing:"
+msgstr "お久しぶりです。きっと気に入る作品を選びました："
+
+#: .\users\templates\emails\monthly.html
+msgid "Based on what you like and watch, this month's titles:"
+msgstr "好きな作品や見た作品をもとに選んだ、今月の作品です："
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "Because you liked %(title)s"
+msgstr "「%(title)s」が好きなあなたに"
+
+#: .\users\templates\emails\monthly.html
+msgid "Choose what I like"
+msgstr "好きな作品を選ぶ"
+
+#: .\users\templates\emails\monthly.html
+msgid "See all my picks"
+msgstr "おすすめをすべて見る"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "You get this email once a month because you have a %(company)s account."
+msgstr "%(company)sのアカウントをお持ちの方に、月に1回お送りしています。"
+
+#: .\users\templates\emails\monthly.html
+msgid "Unsubscribe"
+msgstr "配信を停止"

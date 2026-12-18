@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.db import models
 from django.db.models import Count
+from django.utils import timezone
 from .models import User, Subscription, Profile, PaymentHistory, Title, TVShowExtras, Season, Episode, Actor
 import re
 import time
@@ -31,8 +32,19 @@ class UserSerializer(serializers.ModelSerializer):
         exclude = ['password', 'groups', 'user_permissions']
         read_only_fields = [
             'is_staff', 'is_superuser', 'is_active', 'last_login',
-            'stripe_customer_id', 'created_at', 'updated_at',
+            'stripe_customer_id', 'created_at', 'updated_at', 'monthly_email_changed_at',
         ]
+
+    # the date of each yes / no to the monthly email is kept: proof of consent
+    def create(self, validated_data):
+        if validated_data.get('monthly_email'):
+            validated_data['monthly_email_changed_at'] = timezone.now()
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        if validated_data.get('monthly_email', instance.monthly_email) != instance.monthly_email:
+            validated_data['monthly_email_changed_at'] = timezone.now()
+        return super().update(instance, validated_data)
 
 class SubscriptionSerializer(serializers.ModelSerializer):
     class Meta:

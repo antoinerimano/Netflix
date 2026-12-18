@@ -207,5 +207,11 @@
       "espresso": "Espresso",
       "forest": "Wald"
     }
+  },
+  "emails": {
+    "title": "E-Mails",
+    "label": "Monatliche E-Mail",
+    "hint": "Einmal im Monat Titel, die zu dir passen.",
+    "failed": "Das konnte nicht gespeichert werden. Bitte versuche es erneut."
   }
 }

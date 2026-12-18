@@ -267,3 +267,59 @@ msgstr "Votre compte"
 #: .\users\templates\emails\new_episodes.html
 msgid "Your shows"
 msgstr "Vos séries"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "%(title)s and other picks for you"
+msgstr "%(title)s et d'autres titres choisis pour vous"
+
+#: .\reco\campaigns.py
+#, python-format
+msgid "Your picks for %(month)s"
+msgstr "Votre sélection du mois : %(month)s"
+
+#: .\users\templates\emails\monthly.html
+msgid "Find your first favorite"
+msgstr "Trouvez votre premier coup de cœur"
+
+#: .\users\templates\emails\monthly.html
+msgid "While you were away"
+msgstr "Pendant votre absence"
+
+#: .\users\templates\emails\monthly.html
+msgid "Picked for you"
+msgstr "Choisi pour vous"
+
+#: .\users\templates\emails\monthly.html
+msgid "Here's what people are watching right now. Tell us what you like and the next ones will be picked for you."
+msgstr "Voici ce que les gens regardent en ce moment. Dites-nous ce que vous aimez, et les prochains seront choisis pour vous."
+
+#: .\users\templates\emails\monthly.html
+msgid "It's been a while. These should be your kind of thing:"
+msgstr "Ça fait un moment. Voici des titres qui devraient vous plaire :"
+
+#: .\users\templates\emails\monthly.html
+msgid "Based on what you like and watch, this month's titles:"
+msgstr "D'après ce que vous aimez et regardez, les titres du mois :"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "Because you liked %(title)s"
+msgstr "Parce que vous avez aimé %(title)s"
+
+#: .\users\templates\emails\monthly.html
+msgid "Choose what I like"
+msgstr "Choisir ce que j'aime"
+
+#: .\users\templates\emails\monthly.html
+msgid "See all my picks"
+msgstr "Voir toute ma sélection"
+
+#: .\users\templates\emails\monthly.html
+#, python-format
+msgid "You get this email once a month because you have a %(company)s account."
+msgstr "Vous recevez cet e-mail une fois par mois parce que vous avez un compte %(company)s."
+
+#: .\users\templates\emails\monthly.html
+msgid "Unsubscribe"
+msgstr "Se désabonner"

@@ -35,6 +35,9 @@ The example files list every variable: `.env.example`, `backend/.env.example`, `
 | `ANTHROPIC_API_KEY` | AI tags, translations, Ask Taurus, the check-up email | console.anthropic.com > API keys |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | every email (Gmail: an app password) | myaccount.google.com > Security > App passwords |
 | `DEFAULT_FROM_EMAIL`, `SUPPORT_EMAIL` | sender / reply address | optional |
+| `BREVO_SMTP_USER`, `BREVO_SMTP_PASSWORD` | sending the monthly email (the SMTP key, `xsmtpsib-...`); empty: no monthly email | Brevo > SMTP & API > SMTP |
+| `CAMPAIGN_FROM_EMAIL`, `CAMPAIGN_POSTAL_ADDRESS` | its sender (an address Brevo has verified) and the postal address at its bottom (asked by law) | when they change |
+| `BREVO_API_KEY` | its bounces and spam complaints, to stop by itself (the API key, `xkeysib-...`, not the SMTP one); optional | Brevo > SMTP & API > API Keys |
 | `BUNNY_CDN_BASE` | where the trailer clips are served from | Bunny > the pull zone's hostname (also in trailer-worker's `.env`) |
 | `HC_PING_SITE`, `HC_PING_CHECKUP` | healthchecks.io ping URLs | healthchecks.io > the check > Ping URL |
 | `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL` | hosts, origins, links in emails and search engines | **leave unset**: they follow `SITE_DOMAIN` |
