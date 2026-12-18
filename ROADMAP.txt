@@ -727,7 +727,7 @@ visitors see on the first screen), the bigger ones after.
           sent, nothing above R, in the profile's language (13); people who came back after a while get
           recent titles first, those who never watched get what's popular and a link to /taste;
         - two subjects, the better one kept once the difference is clear (95 %);
-        - three emails without a click or a visit: one every three months;
+        - every subscriber, every month, active or not; a reminder every 3 days while it waits for approval;
         - stops by itself and tells staff: over 5 % refused, unsubscribed or bounced, over 0.3 % spam
           (bounces and spam need BREVO_API_KEY); results by email a week after the end.
         Unsubscribe: one press on /unsubscribe/<token> without signing in, Gmail's own button, or the
@@ -736,7 +736,7 @@ visitors see on the first screen), the bigger ones after.
         Sent through Brevo only (BREVO_SMTP_*), never through the password-reset account: without
         those settings nothing is sent. No AI.
         Measured (local copy of the catalog): first email 2.6 s, then 0.1 s each.
-        Tests: reco/test_campaigns.py (17), e2e/tests/monthly-email.spec.js (6, remote only). Not tested: a
+        Tests: reco/test_campaigns.py (18), e2e/tests/monthly-email.spec.js (6, remote only). Not tested: a
         real send, real Gmail / Outlook.
         Deploy: migrations users 0034, reco 0024. In backend/.env: BREVO_SMTP_USER, BREVO_SMTP_PASSWORD,
         CAMPAIGN_FROM_EMAIL, CAMPAIGN_POSTAL_ADDRESS, and BREVO_API_KEY (an xkeysib- key). Then turn off

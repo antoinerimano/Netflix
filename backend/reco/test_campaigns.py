@@ -92,18 +92,15 @@ class CampaignTests(TestCase):
         self.assertEqual((result["sent"], result["left"]), (2, 0))
         self.assertEqual(len({m.to[0] for m in mail.outbox}), 5)
 
-    def test_no_click_three_times_one_email_every_three_months(self):
-        self.make("Movie")
-        user = self.person("Tired", seen_days_ago=300)
-        now = timezone.now()
-        for n, days in enumerate((100, 60, 30)):
+    def test_everybody_every_month_even_without_a_click(self):
+        film = self.make("Movie")
+        user = self.person("Silent", seen_days_ago=300)
+        for n in range(4):
             old = MailCampaign.objects.create(month=f"2020-0{n + 1}-01", status="done")
-            MailSend.objects.create(campaign=old, user=user, segment="quiet", variant="month", language="en",
-                                    status="sent", sent_at=now - timedelta(days=days))
-        self.assertEqual(campaigns.recipients(None, now), [])
-        self.assertEqual(len(campaigns.recipients(None, now + timedelta(days=51))), 1)
-        MailSend.objects.filter(campaign=old).update(clicked_at=now)
-        self.assertEqual(len(campaigns.recipients(None, now)), 1)
+            MailSend.objects.create(campaign=old, user=user, segment="quiet", variant="month", language="en", status="sent",
+                                    titles=[film.id], sent_at=timezone.now() - timedelta(days=30 * (n + 1)))
+        # the only title there is was in every email: sent again rather than no email
+        self.assertEqual(campaigns.send_batch(self.campaign())["sent"], 1)
 
     # ---------- what ----------
 
@@ -252,6 +249,14 @@ class CampaignTests(TestCase):
         self.run_job()
         self.assertEqual(len(mail.outbox), 6)
         self.assertIn("All: 1 sent, 0 clicked", mail.outbox[5].body)
+
+    def test_a_forgotten_approval_is_reminded(self):
+        boss = self.person("Boss", yes=False)
+        User.objects.filter(id=boss.id).update(is_staff=True)
+        MailCampaign.objects.create(month=self.month, tested_at=MID_MONTH)
+        for day, reminders in ((1, 0), (2, 0), (3, 1), (4, 1), (6, 2)):
+            self.run_job(now=MID_MONTH + timedelta(days=day))
+            self.assertEqual(len(mail.outbox), reminders, day)
 
     def test_a_draft_nobody_approved_expires(self):
         old = MailCampaign.objects.create(month="2020-01-01")

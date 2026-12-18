@@ -5,6 +5,8 @@ manage.py monthly_email: the monthly email, one step a day (reco/campaigns.py). 
   --test EMAIL    the three versions to this address; sends nothing to anyone else
 Approve / pause / resume: the admin, Mail campaigns.
 """
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand, CommandError
@@ -14,6 +16,9 @@ from reco import campaigns
 from reco.models import MailCampaign
 from users.checkup import staff_emails
 from users.jobs import tracked
+
+
+REMIND_EVERY = 3  # days, while the month's email waits for approval
 
 
 def admin_url():
@@ -70,7 +75,14 @@ class Command(BaseCommand):
             return
         campaigns.connection()  # no settings: no draft either
         campaign, _ = MailCampaign.objects.get_or_create(month=month)
-        if campaign.tested_at or campaign.status != MailCampaign.DRAFT:
+        if campaign.status != MailCampaign.DRAFT:
+            return
+        if campaign.tested_at:
+            days = (now + timedelta(hours=1) - campaign.tested_at).days  # the cron isn't to the second
+            if days and days % REMIND_EVERY == 0:
+                tell_staff(f"Still to approve: the email for {campaign}",
+                           f"Nobody gets this month's email until you approve it:\n{admin_url()}")
+                self.stdout.write(f"{campaign}: still waiting for approval, staff reminded.")
             return
         people = len(campaigns.recipients(campaign, now))
         sent = campaigns.send_tests(campaign, staff_emails())

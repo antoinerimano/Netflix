@@ -1,7 +1,7 @@
 # reco/campaigns.py
 """
 The monthly email (ROADMAP 9.14): titles picked for each account, once a month, to the accounts
-that said yes (User.monthly_email). `manage.py monthly_email` runs every day and does what's due:
+that said yes (User.monthly_email): every one of them, every month. `manage.py monthly_email` runs every day and does what's due:
 
   1. from the 2nd: creates the month's campaign and emails staff a test of each version;
   2. nothing leaves before someone approves it in the admin (Mail campaigns > Approve);
@@ -48,8 +48,6 @@ TITLES = 5
 SEEDS = 12                             # the likes / titles watched last that the picks start from
 ACTIVE_DAYS = 30
 RECENT_DAYS = 120                      # "just out", for the people who haven't come for a while
-NO_CLICK_LIMIT = 3                     # this many emails in a row without a click or a visit...
-SLOW_DAYS = 80                         # ...then one every three months
 MAX_ERRORS_IN_A_ROW = 5
 REPORT_AFTER = timedelta(days=7)
 # the safety stop, once enough emails left to judge
@@ -78,33 +76,13 @@ def segment_of(last, now):
     return ACTIVE if last >= now - timedelta(days=ACTIVE_DAYS) else QUIET
 
 
-def tired_ids(activity, now):
-    """Accounts whose last NO_CLICK_LIMIT emails got no click and no visit: one every SLOW_DAYS."""
-    history = {}
-    for user_id, sent_at, clicked_at in (
-        MailSend.objects.filter(status=MailSend.SENT).order_by("-sent_at").values_list("user_id", "sent_at", "clicked_at")
-    ):
-        history.setdefault(user_id, []).append((sent_at, clicked_at))
-    tired = set()
-    for user_id, sends in history.items():
-        recent = sends[:NO_CLICK_LIMIT]
-        if len(recent) < NO_CLICK_LIMIT or any(clicked for _, clicked in recent):
-            continue
-        last = activity.get(user_id)
-        if last and last > recent[-1][0]:
-            continue
-        if recent[0][0] > now - timedelta(days=SLOW_DAYS):
-            tired.add(user_id)
-    return tired
-
-
 def recipients(campaign=None, now=None):
     """[(user, segment)] still to email: active lately first, then new accounts, then the others."""
     now = now or timezone.now()
     activity = last_activity()
-    skip = tired_ids(activity, now)
+    skip = set()
     if campaign is not None and campaign.pk:
-        skip |= set(campaign.sends.values_list("user_id", flat=True))
+        skip = set(campaign.sends.values_list("user_id", flat=True))
     people = [
         (u, segment_of(activity.get(u.id), now))
         for u in User.objects.filter(is_active=True, monthly_email=True).exclude(email="")
@@ -177,7 +155,9 @@ def pick_titles(user, profile, segment, recent=frozenset(), k=TITLES):
     age = AGES[R if level is None else min(level, R)]  # an email opens anywhere: nothing above R
     seed_ids, liked = _seeds(profile)
     skip = _known_to(user, profile) | set(seed_ids)
-    titles = [c for c in _candidates(age) if c[0] not in skip]
+    known = _candidates(age)
+    # everybody gets the month's email: somebody who knows it all gets the best ones again
+    titles = [c for c in known if c[0] not in skip] or known
     if not titles:
         return []
     by_id = {t.id: t for t in Title.objects.filter(id__in=seed_ids).only("id", "title", "genre")}
