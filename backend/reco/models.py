@@ -416,19 +416,19 @@ class PlaybackReport(models.Model):
 # ---------- The monthly email (reco/campaigns.py, ROADMAP 9.14) ----------
 
 class MailCampaign(models.Model):
-    """One month's email. Nothing is sent before someone approves it in the admin."""
+    """One month's email. Starts by itself the day after its tests, unless paused in the admin."""
     DRAFT, APPROVED, PAUSED, DONE, EXPIRED = "draft", "approved", "paused", "done", "expired"
     STATUSES = [
-        (DRAFT, "Waiting for approval"), (APPROVED, "Sending"), (PAUSED, "Paused"),
-        (DONE, "Done"), (EXPIRED, "Never approved"),
+        (DRAFT, "Starts the day after its tests"), (APPROVED, "Sending"), (PAUSED, "Paused"),
+        (DONE, "Done"), (EXPIRED, "Not sent"),
     ]
 
     month = models.DateField(unique=True)  # its first day
     status = models.CharField(max_length=10, choices=STATUSES, default=DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
     tested_at = models.DateTimeField(null=True, blank=True)  # the tests went to staff
-    approved_at = models.DateTimeField(null=True, blank=True)
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    approved_at = models.DateTimeField(null=True, blank=True)  # when it started
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)  # empty: by itself
     pause_reason = models.CharField(max_length=300, blank=True, default="")
     resumed_at = models.DateTimeField(null=True, blank=True)  # after a pause: judged on what follows
     finished_at = models.DateTimeField(null=True, blank=True)

@@ -1,12 +1,10 @@
 """
 manage.py monthly_email: the monthly email, one step a day (reco/campaigns.py). From cron, every day.
-  (nothing)       what's due today: the month's tests, the approved emails, the results
+  (nothing)       what's due today: the month's tests, then the emails, then the results
   --status        where things are; sends nothing
   --test EMAIL    the three versions to this address; sends nothing to anyone else
-Approve / pause / resume: the admin, Mail campaigns.
+Nobody has to do anything. Pause / resume / start right away: the admin, Mail campaigns.
 """
-from datetime import timedelta
-
 from django.conf import settings
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand, CommandError
@@ -16,9 +14,6 @@ from reco import campaigns
 from reco.models import MailCampaign
 from users.checkup import staff_emails
 from users.jobs import tracked
-
-
-REMIND_EVERY = 3  # days, while the month's email waits for approval
 
 
 def admin_url():
@@ -33,7 +28,7 @@ def tell_staff(subject, text):
 
 
 class Command(BaseCommand):
-    help = "The monthly email: prepare it, send the approved one little by little, report."
+    help = "The monthly email: prepare it, send it little by little, report."
 
     def add_arguments(self, p):
         p.add_argument("--status", action="store_true", help="print where things are, send nothing")
@@ -78,34 +73,36 @@ class Command(BaseCommand):
         if campaign.status != MailCampaign.DRAFT:
             return
         if campaign.tested_at:
-            days = (now + timedelta(hours=1) - campaign.tested_at).days  # the cron isn't to the second
-            if days and days % REMIND_EVERY == 0:
-                tell_staff(f"Still to approve: the email for {campaign}",
-                           f"Nobody gets this month's email until you approve it:\n{admin_url()}")
-                self.stdout.write(f"{campaign}: still waiting for approval, staff reminded.")
+            # staff had a day to look at the tests and pause it
+            if today > timezone.localdate(campaign.tested_at):
+                MailCampaign.objects.filter(pk=campaign.pk, status=MailCampaign.DRAFT).update(
+                    status=MailCampaign.APPROVED, approved_at=now)
+                self.stdout.write(f"{campaign}: starts today.")
             return
         people = len(campaigns.recipients(campaign, now))
-        sent = campaigns.send_tests(campaign, staff_emails())
-        if not sent:
-            self.stdout.write("No staff account, or no title to show: no test sent.")
+        staff = staff_emails()
+        sent = campaigns.send_tests(campaign, staff)
+        if staff and not sent:
+            self.stdout.write("No title to show: no test sent, tried again tomorrow.")
             return
         campaign.tested_at = now
         campaign.save(update_fields=["tested_at"])
         days = -(-people // settings.CAMPAIGN_DAILY_LIMIT)
-        text = (f"The email for {campaign} is ready for {people} people (about {days} days, "
-                f"{settings.CAMPAIGN_DAILY_LIMIT} a day).\nIts three versions were just sent to you as tests.\n\n"
-                f"Nothing leaves until you approve it:\n{admin_url()}\n"
-                "Tick the campaign, choose \"Approve\" in the Action list, then Go.")
+        text = (f"The email for {campaign} starts by itself tomorrow: {people} people, about {days} days "
+                f"({settings.CAMPAIGN_DAILY_LIMIT} a day).\nIts three versions were just sent to you as tests. "
+                "Nothing to do if they look right.\n\n"
+                f"To stop it, before or while it's being sent:\n{admin_url()}\n"
+                "Tick the campaign, choose \"Pause\" in the Action list, then Go.")
         if not settings.CAMPAIGN_POSTAL_ADDRESS:
             text += ("\n\nMissing: CAMPAIGN_POSTAL_ADDRESS (backend/.env). The law (Canada, US) asks for a "
                      "postal address in these emails.")
-        tell_staff(f"To approve: the email for {campaign}", text)
-        self.stdout.write(f"{campaign}: {sent} tests sent, waiting for approval ({people} people).")
+        tell_staff(f"Tomorrow: the email for {campaign}", text)
+        self.stdout.write(f"{campaign}: {sent} tests sent, starts tomorrow ({people} people).")
 
     def send(self, now):
         campaign = MailCampaign.objects.filter(status=MailCampaign.APPROVED).order_by("month").first()
         if not campaign:
-            self.stdout.write("No approved campaign: nothing to send.")
+            self.stdout.write("No campaign under way: nothing to send.")
             return
         if self.paused(campaign):
             return

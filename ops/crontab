@@ -60,7 +60,7 @@
 0 */2 * * * /usr/bin/flock -n /tmp/taurus_home.lock /opt/taurus/scripts/cron_build_home.sh >> /var/log/taurus_home.log 2>&1
 # certbot: weekly (no-op unless <30 days left) so a missed monthly run can't let the cert expire
 0 2 * * 1 cd /opt/taurus && docker compose run --rm certbot renew >> /var/log/certbot-renew.log 2>&1 && docker compose exec -T nginx nginx -s reload >> /var/log/certbot-renew.log 2>&1
-# the monthly email (reco/campaigns.py): tests to staff from the 2nd, then, once approved in the admin, 290 a day;
+# the monthly email (reco/campaigns.py): tests to staff on the 2nd, then 290 a day from the 3rd;
 # 15:00 UTC = morning in America, afternoon in Europe
 0 15 * * * cd /opt/taurus && /usr/bin/flock -n /tmp/taurus_monthly_email.lock docker compose exec -T backend python manage.py monthly_email >> /var/log/taurus_monthly_email.log 2>&1
 # nightly DB backup -> /var/backups/taurus + Google Drive (scripts/backup_db.sh)

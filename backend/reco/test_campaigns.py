@@ -220,7 +220,7 @@ class CampaignTests(TestCase):
 
     # ---------- nothing leaves by mistake ----------
 
-    def test_the_month_s_run_tests_staff_and_waits_for_approval(self):
+    def test_the_month_runs_by_itself(self):
         self.make("Movie")
         self.person("Ana")
         boss = self.person("Boss", yes=False)
@@ -228,21 +228,18 @@ class CampaignTests(TestCase):
         self.run_job(now=MID_MONTH.replace(day=1))
         self.assertFalse(MailCampaign.objects.exists())  # from the 2nd
         self.run_job()
-        self.run_job()  # the next day: no second round of tests
-        self.assertEqual([m.to for m in mail.outbox], [["boss@example.test"]] * 4)  # 3 versions + "to approve"
+        self.run_job()  # the same day again: no second round of tests, nothing sent yet
+        self.assertEqual([m.to for m in mail.outbox], [["boss@example.test"]] * 4)  # 3 versions + "starts tomorrow"
         self.assertIn("CAMPAIGN_POSTAL_ADDRESS", mail.outbox[3].body)
         self.assertFalse(MailSend.objects.exists())
         self.assertNotIn("/api/mail/go/", mail.outbox[0].body)
 
-        # approved in the admin: the next run sends it, then it's done; the results a week later
-        admin, request = site._registry[MailCampaign], mock.Mock(user=boss)
-        with mock.patch.object(admin, "message_user"):
-            admin.approve(request, MailCampaign.objects.all())
-        self.run_job()
+        # the next day, nobody did anything: it's sent, then it's done; the results a week later
+        self.run_job(now=MID_MONTH + timedelta(days=1))
         self.assertEqual(mail.outbox[4].to, ["ana@example.test"])
         c = MailCampaign.objects.get()
-        self.assertEqual((c.status, c.approved_by), ("done", boss))
-        self.run_job()
+        self.assertEqual((c.status, c.approved_by), ("done", None))
+        self.run_job(now=MID_MONTH + timedelta(days=2))
         self.assertEqual(len(mail.outbox), 5)
         MailCampaign.objects.update(finished_at=MID_MONTH - timedelta(days=8))
         self.run_job()
@@ -250,15 +247,30 @@ class CampaignTests(TestCase):
         self.assertEqual(len(mail.outbox), 6)
         self.assertIn("All: 1 sent, 0 clicked", mail.outbox[5].body)
 
-    def test_a_forgotten_approval_is_reminded(self):
-        boss = self.person("Boss", yes=False)
-        User.objects.filter(id=boss.id).update(is_staff=True)
-        MailCampaign.objects.create(month=self.month, tested_at=MID_MONTH)
-        for day, reminders in ((1, 0), (2, 0), (3, 1), (4, 1), (6, 2)):
-            self.run_job(now=MID_MONTH + timedelta(days=day))
-            self.assertEqual(len(mail.outbox), reminders, day)
+    def test_next_month_runs_even_after_a_paused_one(self):
+        self.make("Movie")
+        self.person("Ana")
+        MailCampaign.objects.create(month="2020-01-01", status="paused", pause_reason="spam")
+        self.run_job()
+        self.run_job(now=MID_MONTH + timedelta(days=1))  # no staff account either: still sent
+        self.assertEqual([m.to for m in mail.outbox], [["ana@example.test"]])
 
-    def test_a_draft_nobody_approved_expires(self):
+    def test_a_month_paused_before_it_starts_is_not_sent(self):
+        self.make("Movie")
+        self.person("Ana")
+        c = MailCampaign.objects.create(month=self.month, tested_at=MID_MONTH)
+        admin, request = site._registry[MailCampaign], mock.Mock(user="Boss")
+        with mock.patch.object(admin, "message_user"):
+            admin.pause(request, MailCampaign.objects.all())
+            self.run_job(now=MID_MONTH + timedelta(days=1))
+            self.assertEqual(mail.outbox, [])
+            admin.resume(request, MailCampaign.objects.all())
+        c.refresh_from_db()
+        self.assertIsNotNone(c.approved_at)
+        self.run_job(now=MID_MONTH + timedelta(days=2))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_an_old_draft_expires(self):
         old = MailCampaign.objects.create(month="2020-01-01")
         self.run_job()
         old.refresh_from_db()

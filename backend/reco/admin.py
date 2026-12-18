@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .campaigns import results
@@ -18,7 +19,7 @@ class PlaybackReportAdmin(admin.ModelAdmin):
 
 @admin.register(MailCampaign)
 class MailCampaignAdmin(admin.ModelAdmin):
-    """The monthly email (ROADMAP 9.14): read the tests, approve, pause, see the results."""
+    """The monthly email (ROADMAP 9.14): it runs by itself; pause it, see the results."""
     list_display = ("month", "status", "sent", "clicked", "unsubscribed", "pause_reason", "approved_at", "finished_at")
     actions = ["approve", "pause", "resume"]
     fields = readonly_fields = ("month", "status", "pause_reason", "tested_at", "approved_at", "approved_by",
@@ -46,21 +47,22 @@ class MailCampaignAdmin(admin.ModelAdmin):
     def numbers(self, obj):
         return results(obj)
 
-    @admin.action(description="Approve: start sending, a few hundred a day", permissions=["change"])
+    @admin.action(description="Start now, without waiting for the day after the tests", permissions=["change"])
     def approve(self, request, queryset):
         n = queryset.filter(status=MailCampaign.DRAFT, tested_at__isnull=False).update(
             status=MailCampaign.APPROVED, approved_at=timezone.now(), approved_by=request.user)
-        self.message_user(request, f"{n} approved: the next daily run starts sending." if n else
-                          "Nothing approved: only a tested email waiting for approval can be.")
+        self.message_user(request, f"{n} started: the next daily run sends it." if n else
+                          "Nothing started: only an email that was tested and hasn't started can be.")
 
-    @admin.action(description="Pause", permissions=["change"])
+    @admin.action(description="Pause (or skip a month that hasn't started)", permissions=["change"])
     def pause(self, request, queryset):
-        n = queryset.filter(status=MailCampaign.APPROVED).update(
+        n = queryset.filter(status__in=[MailCampaign.DRAFT, MailCampaign.APPROVED]).update(
             status=MailCampaign.PAUSED, pause_reason=f"Paused by {request.user}"[:300])
         self.message_user(request, f"{n} paused.")
 
     @admin.action(description="Resume after a pause", permissions=["change"])
     def resume(self, request, queryset):
         n = queryset.filter(status=MailCampaign.PAUSED).update(
-            status=MailCampaign.APPROVED, pause_reason="", resumed_at=timezone.now())
+            status=MailCampaign.APPROVED, pause_reason="", resumed_at=timezone.now(),
+            approved_at=Coalesce("approved_at", timezone.now()))
         self.message_user(request, f"{n} resumed: the next daily run goes on.")

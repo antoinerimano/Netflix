@@ -4,8 +4,8 @@ The monthly email (ROADMAP 9.14): titles picked for each account, once a month, 
 that said yes (User.monthly_email): every one of them, every month. `manage.py monthly_email` runs every day and does what's due:
 
   1. from the 2nd: creates the month's campaign and emails staff a test of each version;
-  2. nothing leaves before someone approves it in the admin (Mail campaigns > Approve);
-  3. approved: CAMPAIGN_DAILY_LIMIT emails a day (Brevo's free plan allows 300), people active
+  2. the next day it starts by itself, unless someone paused it in the admin (Mail campaigns);
+  3. CAMPAIGN_DAILY_LIMIT emails a day (Brevo's free plan allows 300), people active
      lately first. The list is read from the database every day: new accounts in, unsubscribed out;
   4. too many refusals, unsubscribes, bounces or spam complaints: paused, staff told;
   5. a week after the last email: the results, to staff.
