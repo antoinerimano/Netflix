@@ -17,7 +17,7 @@
 #   secrets   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY (a key allowed on the server), SSH_PORT (optional, 22)
 #   variables DEPLOY_ENABLED = true (the deploy job is skipped until then)
 #             DEPLOY_PATH (optional, default /opt/taurus: a git clone of this repo with its .env files)
-#             HEALTHCHECK_URL (optional, e.g. https://tauruss.top/api/providers/: must answer 200 after deploy)
+#             HEALTHCHECK_URL (optional, e.g. https://tauruss.top/api/status/: must answer 200 after deploy)
 #   Add "Required reviewers" on the environment to approve each deploy by hand.
 name: CI / CD
 

@@ -11,6 +11,7 @@
       "in_lang": "Em {{language}}",
       "for_you": "Para você",
       "because": "Porque você assistiu {{title}}",
+      "because_liked": "Porque você gostou de {{title}}",
       "genre": "Mais {{genre}}",
       "studio": "Da {{name}}",
       "network": "No {{name}}",

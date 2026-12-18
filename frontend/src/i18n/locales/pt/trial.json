@@ -1,0 +1,30 @@
+{
+  "cta": "Experimentar sem conta",
+  "resume": "Voltar às minhas escolhas",
+  "title": "O que você quer assistir?",
+  "subtitle": "Escolha um clima ou alguns títulos: sua página inicial é criada a partir deles.",
+  "moods": "Escolha um clima",
+  "orTitles": "Ou escolha títulos de que você gosta",
+  "create": "Criar minha conta",
+  "home": {
+    "title": "Esta página foi feita para você",
+    "body": "Crie sua conta para assistir. Seus gostos são mantidos.",
+    "change": "Mudar meus gostos"
+  },
+  "feedEnd": "Gostou do que viu?",
+  "gate": {
+    "title": "Crie sua conta para assistir",
+    "body": "Você voltará direto para este título.",
+    "bodyTrial": "Seus gostos são mantidos e você voltará direto para este título."
+  },
+  "presets": {
+    "thrills": "Arrepios",
+    "anime": "Anime",
+    "kdrama": "K-drama",
+    "scifi": "Ficção científica",
+    "comedy": "Comédia",
+    "action": "Ação",
+    "romance": "Romance",
+    "family": "Em família"
+  }
+}

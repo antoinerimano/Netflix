@@ -32,6 +32,9 @@ const ConfirmPasswordReset = lazy(() => import('./components/ConfirmPasswordRese
 const ConfirmEmailChange = lazy(() => import('./components/ConfirmEmailChange'));
 const WatchPage = lazy(() => import('./components/WatchPage'));
 const DesignSystemPage = lazy(() => import('./design/DesignSystemPage'));
+const TryPage = lazy(() => import('./components/trial/TryPage'));
+const TryHomePage = lazy(() => import('./components/trial/TryHomePage'));
+const WatchGate = lazy(() => import('./components/trial/WatchGate'));
 const StatusPage = lazy(() => import('./components/status/StatusPage'));
 import ProtectedRoute from './ProtectedRoute';
 import NotFound from './pages/NotFound';
@@ -41,6 +44,7 @@ import { restorePlace } from './tv/spatialNavigation';
 import { useTranslation } from 'react-i18next';
 import { currentPageTitle } from './utils/pageTitle';
 import { useVisitTracking } from './api/visitsApi';
+import { readTrial } from './utils/trial';
 
 function App() {
   // the browser tab / installed app title in the app's language
@@ -94,7 +98,8 @@ function App() {
         <Route
           path="/"
           element={
-            <ProtectedRoute>
+            // signed out with a trial under way: its home page
+            <ProtectedRoute fallback={readTrial() ? <Navigate to="/try/home" replace /> : null}>
               <HomePage />
             </ProtectedRoute>
           }
@@ -192,7 +197,18 @@ function App() {
         <Route path="/reset-password/:uid/:token" element={<ConfirmPasswordReset />} />
         <Route path="/confirm-email-change" element={<ConfirmEmailChange />} />
         <Route path="/confirm-email-change/:userId/:token" element={<ConfirmEmailChange />} />
-        <Route path="/watch/:id" element={<WatchPage />} />
+        {/* playing needs an account (ROADMAP 9.13); browsing and the title pages don't */}
+        <Route
+          path="/watch/:id"
+          element={
+            <ProtectedRoute requireProfile={false} fallback={<WatchGate />}>
+              <WatchPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* "Try without an account": pick what you like, a home page made from it */}
+        <Route path="/try" element={<TryPage />} />
+        <Route path="/try/home" element={<TryHomePage />} />
         <Route path="/actor/:tmdbId" element={<ActorDetail />} />
         {/* "What to watch?": the time you have + a mood, or "Surprise me" (reco/pick.py) */}
         <Route

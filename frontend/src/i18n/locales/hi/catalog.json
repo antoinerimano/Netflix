@@ -11,6 +11,7 @@
       "in_lang": "{{language}} में",
       "for_you": "आपके लिए",
       "because": "क्योंकि आपने {{title}} देखी",
+      "because_liked": "क्योंकि आपको {{title}} पसंद आया",
       "genre": "और {{genre}}",
       "studio": "{{name}} से",
       "network": "{{name}} पर",

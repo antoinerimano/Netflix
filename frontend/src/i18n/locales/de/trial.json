@@ -1,0 +1,30 @@
+{
+  "cta": "Ohne Konto ausprobieren",
+  "resume": "Zurück zu meiner Auswahl",
+  "title": "Worauf hast du Lust?",
+  "subtitle": "Wähle eine Stimmung oder ein paar Titel: Daraus entsteht deine Startseite.",
+  "moods": "Wähle eine Stimmung",
+  "orTitles": "Oder wähle Titel, die du magst",
+  "create": "Mein Konto erstellen",
+  "home": {
+    "title": "Diese Seite ist für dich gemacht",
+    "body": "Erstelle dein Konto, um zu schauen. Dein Geschmack bleibt gespeichert.",
+    "change": "Meinen Geschmack ändern"
+  },
+  "feedEnd": "Gefällt dir, was du siehst?",
+  "gate": {
+    "title": "Erstelle dein Konto, um zu schauen",
+    "body": "Du kommst direkt zu diesem Titel zurück.",
+    "bodyTrial": "Dein Geschmack bleibt gespeichert und du kommst direkt zu diesem Titel zurück."
+  },
+  "presets": {
+    "thrills": "Nervenkitzel",
+    "anime": "Anime",
+    "kdrama": "K-Drama",
+    "scifi": "Science-Fiction",
+    "comedy": "Komödie",
+    "action": "Action",
+    "romance": "Romantik",
+    "family": "Familie"
+  }
+}

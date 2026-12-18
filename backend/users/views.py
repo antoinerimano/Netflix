@@ -786,10 +786,10 @@ UNKNOWN_SUCCESS_RATE = 0.5  # providers without enough data rank like an average
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def provider_list(request):
     """
-    GET /api/providers/
+    GET /api/providers/   (signed in: playing needs an account, ROADMAP 9.13)
     Enabled stream providers; the client builds links as domain + path template
     ({tmdb_id} {imdb_id} {season} {episode}). Order: down last, then success rate (smart playback;
     the scout's last nightly result for a provider without one), then the scout, then admin priority.

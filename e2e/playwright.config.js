@@ -34,7 +34,7 @@ module.exports = defineConfig({
       // reset + seed the e2e database, then serve the API
       command: `python manage.py e2e_prepare && python manage.py runserver 127.0.0.1:${API_PORT} --noreload`,
       cwd: '../backend',
-      url: `http://127.0.0.1:${API_PORT}/api/providers/`,
+      url: `http://127.0.0.1:${API_PORT}/api/status/`,
       timeout: 300_000,
       reuseExistingServer: !isCI,
       env: {
@@ -46,6 +46,7 @@ module.exports = defineConfig({
         THROTTLE_PASSWORD_RESET_RATE: '1000/hour',
         THROTTLE_VISIT_RATE: '10000/min',
         THROTTLE_REPORT_RATE: '10000/min', // "Playback problem?" (ROADMAP 9.8)
+        THROTTLE_TRIAL_RATE: '10000/min', // "Try without an account" (ROADMAP 9.13)
         EMAIL_BACKEND: 'django.core.mail.backends.locmem.EmailBackend',
         AI_FAKE: '1', // AI features answer from a scripted fake (reco/ask_fake.py): never the API
         PYTHONIOENCODING: 'utf-8',
